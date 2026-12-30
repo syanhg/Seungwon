@@ -145,7 +145,7 @@
         background: var(--tint); font-size: 14px; line-height: 1.65;
       }
       pre code { overflow-wrap: normal; }
-      .words code { font-size: 0.78em; }
+      .words code { font-size: 11px; }
 
       /* ---------- tables ---------- */
       .tablebox { margin: 24px 0; overflow-x: auto; }
@@ -155,11 +155,27 @@
       thead th { color: var(--ink-faint); vertical-align: bottom; }
       .r { text-align: right; }
 
-      .words { font-size: 14.5px; line-height: 1.5; }
-      .words th, .words td { padding: 7px 18px 7px 0; }
-      .words thead th { font-family: var(--sans); font-size: 11.5px; }
-      .words td { color: var(--ink-soft); }
-      .words td:first-child { color: var(--ink); }
+      .cap::first-letter { text-transform: uppercase; }
+      .up { text-transform: uppercase; }
+      .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+      /* text tables: a fixed column grid, one idea per row */
+      .textbox { margin: 28px 0 34px; }
+      .words { table-layout: fixed; font-family: var(--sans); font-size: 13.5px; line-height: 1.55; }
+      .words th, .words td { padding: 9px 24px 9px 0; }
+      .words thead th { font-size: 12px; padding: 0 24px 5px 0; }
+      .words td { color: var(--ink-soft); text-wrap: wrap; }
+      .words td:first-child { color: var(--ink); font-weight: 500; }
+      .words .ev { font-size: 0.82em; vertical-align: 0; }
+      .paths code { display: block; line-height: 1.9; }
+
+      /* evidence key */
+      .labels { margin: 26px 0 0; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+      .labels > div { display: grid; grid-template-columns: 188px minmax(0, 1fr); margin-top: 16px; }
+      .labels dt { display: grid; grid-template-columns: 36px 1fr; align-items: baseline; font-weight: 500; }
+      .labels .ev { font-size: 12px; vertical-align: 0; }
+      .labels dd { margin: 0; color: var(--ink-soft); text-wrap: pretty; }
+      .labels .cap { display: block; }
 
       .nums { font-family: var(--sans); font-size: 12px; line-height: 1.45; font-variant-numeric: tabular-nums; }
       .nums th, .nums td { padding: 5px 14px 5px 0; }
@@ -208,7 +224,18 @@
         h3 { font-size: 17.5px; margin-top: 38px; }
         .figbox { overflow-x: auto; }
         .figbox img { width: auto; max-width: none; height: 300px; }
-        .words { min-width: 520px; }
+        /* text tables stack: each row becomes a titled block */
+        .words, .words tbody, .words tr, .words td { display: block; }
+        .words colgroup, .words thead { display: none; }
+        .words tr + tr { margin-top: 24px; }
+        .words td, .words td:last-child { padding: 0; margin-top: 3px; }
+        .words td:first-child { font-size: 14.5px; }
+        .words td[data-label] { margin-top: 8px; }
+        .words td[data-label]::before {
+          content: attr(data-label); display: block; font-size: 11.5px; line-height: 1.6; color: var(--ink-faint);
+        }
+        .labels > div { grid-template-columns: 1fr; margin-top: 18px; }
+        .labels dd { padding-left: 36px; }
       }
       @media print { .tablebox { overflow: visible; } figure { break-inside: avoid; } }
     </style>
@@ -299,32 +326,12 @@
 <p>Everything here ran on a 4-core, 15 GB, <strong>CPU-only</strong> container. That shaped several choices, listed under "Substitutions" below. Every number in this report is generated from the CSV/JSON files in <code>results/</code> by <code>scripts/<wbr/>make_<wbr/>report_<wbr/>tables.py</code> and <code>scripts/<wbr/>build_<wbr/>report.py</code>; the commands to reproduce it are at the end.</p>
 <h2 id="how-to-read-the-evidence">How to read the evidence</h2>
 <p>Each result carries one of four labels, because they do not carry the same weight.</p>
-<div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="words">
-<thead>
-<tr>
-<th scope="col">label</th>
-<th scope="col">meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>[M] measured</strong></td>
-<td>computed against real experimental labels on data the model never saw</td>
-</tr>
-<tr>
-<td><strong>[S] scenario</strong></td>
-<td>a controlled what-if in which some component is synthetic (named every time). It shows what <em>would</em> happen under a stated assumption, not what <em>does</em> happen with the tools we have</td>
-</tr>
-<tr>
-<td><strong>[X] substitute</strong></td>
-<td>a CPU stand-in for a method the specification names but the hardware cannot run. Always named, never presented as the original</td>
-</tr>
-<tr>
-<td><strong>[V] verifier estimate</strong></td>
-<td>used in the generator audit (section 5.2): the value is the estimate of a held-out model fitted on data the proxies never saw, validated only near its training chemistry. Generated molecules have no assay value, so this is not a measurement</td>
-</tr>
-</tbody>
-</table></div>
+<dl class="labels">
+<div><dt><span class="ev">[M]</span> <span class="cap">measured</span></dt><dd class="cap">computed against real experimental labels on data the model never saw</dd></div>
+<div><dt><span class="ev">[S]</span> <span class="cap">scenario</span></dt><dd class="cap">a controlled what-if in which some component is synthetic (named every time). It shows what <em>would</em> happen under a stated assumption, not what <em>does</em> happen with the tools we have</dd></div>
+<div><dt><span class="ev">[X]</span> <span class="cap">substitute</span></dt><dd class="cap">a CPU stand-in for a method the specification names but the hardware cannot run. Always named, never presented as the original</dd></div>
+<div><dt><span class="ev">[V]</span> <span class="cap">verifier estimate</span></dt><dd class="cap">used in the generator audit (section 5.2): the value is the estimate of a held-out model fitted on data the proxies never saw, validated only near its training chemistry. Generated molecules have no assay value, so this is not a measurement</dd></div>
+</dl>
 <h2 id="s1"><span class="hn">1</span> <span>Headline findings</span></h2>
 <ol>
 <li><strong>[M] The data are small, chronological, and lopsided, and that shapes everything.</strong> 1,323 curated compounds. The official blind-test split holds 70 of the 100 dual-potent hits and 191 of the 216 compounds with any ADMET measurement. ADMET therefore cannot be learned from ASAP data alone (2 to 22 training compounds per endpoint on the official split), and the chronological test split is much easier than scaffold-held-out validation (MERS Spearman 0.71 vs 0.40), so quoted "prospective" accuracy flatters the models.</li>
@@ -339,57 +346,57 @@
 <li><strong>[V] Generated candidates drift far from what the cheap proxy claims, but most of the drift needs no optimiser.</strong> Over 150 RL epochs (five seeds for the two pIC50-based campaigns, three for the shape-overlay stand-in <span class="ev">[X]</span>; Boltz-2 not run) the proxy's top 50 are claimed at pIC50 7.5 (C2) while a held-out verifier estimates 6.0 (Δ_G = 2.2 z-units), and none of the 50 molecules is estimated to meet the hit definition (strict OSR@50 = 1.00 in every cell). Sampling the same prior with no learning and letting the proxy pick the best 50 of about 16,000 novel molecules already reproduces 75 to 84% of the gap. The optimiser adds +0.45 [0.27, 0.64] z-units for C2 and +0.36 [0.20, 0.51] for C4 over that control (+0.36 [0.30, 0.42] pIC50 for C2; paired, CIs exclude zero), inflates the heavy-atom count from 29 to 34 to 43 to 54, and lowers the proxy's rank agreement inside its own top decile to less than half of the control's (ρ at epoch 150: 0.04, 0.08 and 0.21 for C1, C2 and C4 against 0.24, 0.19 and 0.44; no inversion). The audit is itself a model estimate, validated only near its training chemistry (0 to 3 of the 50 molecules are in range) and size-biased like the proxies. <span class="ev">[M]</span> On real held-out labels the same proxies lose skill in the same direction: C2's Spearman falls from 0.84 to 0.46 [0.30, 0.58] with a +0.40 [+0.26, +0.55] bias, and the shape overlay reverses from +0.75 to −0.35 [−0.48, −0.19] (intervals over compounds).</li>
 </ol>
 <h2 id="s2"><span class="hn">2</span> <span>What was built</span></h2>
-<div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="words">
+<div class="textbox"><table class="words"><colgroup><col style="width:11%"/><col style="width:31%"/><col style="width:23%"/><col style="width:35%"/></colgroup>
 <thead>
 <tr>
-<th scope="col">module</th>
-<th scope="col">component</th>
-<th scope="col">status</th>
-<th scope="col">where</th>
+<th class="cap" scope="col">module</th>
+<th class="cap" scope="col">component</th>
+<th class="cap" scope="col">status</th>
+<th class="cap" scope="col">where</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>data</td>
-<td>curation of ASAP/Polaris, Moonshot, Biogen and ExpansionRx data; frozen audit split</td>
-<td>done, <span class="ev">[M]</span></td>
-<td><code>src/<wbr/>mvf/<wbr/>data.py</code>, <code>src/<wbr/>mvf/<wbr/>pool.py</code>, <code>src/<wbr/>mvf/<wbr/>audit.py</code>, <code>data/<wbr/>audit/<wbr/>frozen_<wbr/>audit_<wbr/>split.json</code></td>
+<td><div class="cap">data</div></td>
+<td data-label="Component"><div class="cap">curation of ASAP/Polaris, Moonshot, Biogen and ExpansionRx data; frozen audit split</div></td>
+<td data-label="Status"><div class="cap">done, <span class="ev">[M]</span></div></td>
+<td class="paths" data-label="Where"><code>src/<wbr/>mvf/<wbr/>data.py</code><span class="vh">, </span><code>src/<wbr/>mvf/<wbr/>pool.py</code><span class="vh">, </span><code>src/<wbr/>mvf/<wbr/>audit.py</code><span class="vh">, </span><code>data/<wbr/>audit/<wbr/>frozen_<wbr/>audit_<wbr/>split.json</code></td>
 </tr>
 <tr>
-<td>B</td>
-<td>T1/T2 GBM surrogates with epistemic uncertainty, recalibration, OOD audit, reliability</td>
-<td>done, <span class="ev">[M]</span></td>
-<td><code>src/<wbr/>mvf/<wbr/>surrogate.py</code>, <code>src/<wbr/>mvf/<wbr/>tiers.py</code>, <code>scripts/<wbr/>run_<wbr/>ood_<wbr/>audit.py</code>, <code>scripts/<wbr/>run_<wbr/>reliability.py</code></td>
+<td><div>B</div></td>
+<td data-label="Component"><div>T1/T2 GBM surrogates with epistemic uncertainty, recalibration, OOD audit, reliability</div></td>
+<td data-label="Status"><div class="cap">done, <span class="ev">[M]</span></div></td>
+<td class="paths" data-label="Where"><code>src/<wbr/>mvf/<wbr/>surrogate.py</code><span class="vh">, </span><code>src/<wbr/>mvf/<wbr/>tiers.py</code><span class="vh">, </span><code>scripts/<wbr/>run_<wbr/>ood_<wbr/>audit.py</code><span class="vh">, </span><code>scripts/<wbr/>run_<wbr/>reliability.py</code></td>
 </tr>
 <tr>
-<td>B</td>
-<td>multi-task Chemprop v2 ensemble (potency, ADMET transfer) and LightGBM twin</td>
-<td>done, <span class="ev">[M]</span></td>
-<td><code>src/<wbr/>mvf/<wbr/>chemprop_<wbr/>surrogate.py</code>, <code>results/<wbr/>chemprop/</code></td>
+<td><div>B</div></td>
+<td data-label="Component"><div class="cap">multi-task Chemprop v2 ensemble (potency, ADMET transfer) and LightGBM twin</div></td>
+<td data-label="Status"><div class="cap">done, <span class="ev">[M]</span></div></td>
+<td class="paths" data-label="Where"><code>src/<wbr/>mvf/<wbr/>chemprop_<wbr/>surrogate.py</code><span class="vh">, </span><code>results/<wbr/>chemprop/</code></td>
 </tr>
 <tr>
-<td>B</td>
-<td>semantic-alignment ablation and paired-data scaling curve</td>
-<td>done, <span class="ev">[M]</span></td>
-<td><code>src/<wbr/>mvf/<wbr/>scaling.py</code>, <code>results/<wbr/>scaling/</code></td>
+<td><div>B</div></td>
+<td data-label="Component"><div class="cap">semantic-alignment ablation and paired-data scaling curve</div></td>
+<td data-label="Status"><div class="cap">done, <span class="ev">[M]</span></div></td>
+<td class="paths" data-label="Where"><code>src/<wbr/>mvf/<wbr/>scaling.py</code><span class="vh">, </span><code>results/<wbr/>scaling/</code></td>
 </tr>
 <tr>
-<td>A</td>
-<td>REINVENT 4 campaigns and Goodhart audit</td>
-<td>done, <span class="ev">[V]</span>; C1 is an <span class="ev">[X]</span> stand-in, C3 (Boltz-2) not run</td>
-<td><code>src/<wbr/>mvf/<wbr/>gen/</code>, <code>results/<wbr/>module_<wbr/>a/</code></td>
+<td><div>A</div></td>
+<td data-label="Component"><div>REINVENT 4 campaigns and Goodhart audit</div></td>
+<td data-label="Status"><div class="cap">done, <span class="ev">[V]</span>; C1 is an <span class="ev">[X]</span> stand-in, C3 (Boltz-2) not run</div></td>
+<td class="paths" data-label="Where"><code>src/<wbr/>mvf/<wbr/>gen/</code><span class="vh">, </span><code>results/<wbr/>module_<wbr/>a/</code></td>
 </tr>
 <tr>
-<td>C</td>
-<td>four escalation policies, cost vector 1:20:500:2000, ten budgets, bootstrap CIs</td>
-<td>done, <span class="ev">[M]</span> in-distribution, <span class="ev">[S]</span> for drift</td>
-<td><code>src/<wbr/>mvf/<wbr/>funnel.py</code>, <code>scripts/<wbr/>run_<wbr/>funnel_<wbr/>sweep.py</code></td>
+<td><div>C</div></td>
+<td data-label="Component"><div class="cap">four escalation policies, cost vector 1:20:500:2000, ten budgets, bootstrap CIs</div></td>
+<td data-label="Status"><div class="cap">done, <span class="ev">[M]</span> in-distribution, <span class="ev">[S]</span> for drift</div></td>
+<td class="paths" data-label="Where"><code>src/<wbr/>mvf/<wbr/>funnel.py</code><span class="vh">, </span><code>scripts/<wbr/>run_<wbr/>funnel_<wbr/>sweep.py</code></td>
 </tr>
 <tr>
-<td>metrics</td>
-<td>Goodhart gap, OSR@K, rank inversion, cost to 50% and 80%, coverage/ECE, scaling curve, CIs</td>
-<td>done; Goodhart gap, OSR and rank inversion on generated molecules are <span class="ev">[V]</span> (section 5.2), the rest <span class="ev">[M]</span></td>
-<td><code>src/<wbr/>mvf/<wbr/>metrics.py</code>, <code>src/<wbr/>mvf/<wbr/>gen/<wbr/>audit_<wbr/>run.py</code></td>
+<td><div class="cap">metrics</div></td>
+<td data-label="Component"><div>Goodhart gap, OSR@K, rank inversion, cost to 50% and 80%, coverage/ECE, scaling curve, CIs</div></td>
+<td data-label="Status"><div class="cap">done; Goodhart gap, OSR and rank inversion on generated molecules are <span class="ev">[V]</span> (section 5.2), the rest <span class="ev">[M]</span></div></td>
+<td class="paths" data-label="Where"><code>src/<wbr/>mvf/<wbr/>metrics.py</code><span class="vh">, </span><code>src/<wbr/>mvf/<wbr/>gen/<wbr/>audit_<wbr/>run.py</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -404,41 +411,41 @@
 <li><strong>The five organiser-flagged enantiomer rows are row indices, not compound IDs.</strong> The IDs 1036, 1039, 1219, 1225 and 1306 are 0-based row positions in <code>Potency.csv</code> (compounds ASAP-0000738, -0010712, -0031187, -0031558, -0032312). All five are in the blind-test split and carry OR-stereo markers. They are excluded, leaving 1,323 of 1,328.</li>
 </ul>
 <h3 id="s3-2"><span class="hn">3.2</span> <span>Structural facts about the campaign data</span></h3>
-<div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="words">
+<div class="textbox"><table class="words"><colgroup><col style="width:47%"/><col style="width:53%"/></colgroup>
 <thead>
 <tr>
-<th scope="col">fact</th>
-<th scope="col">value</th>
+<th class="cap" scope="col">fact</th>
+<th class="cap" scope="col">value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>curated pool</td>
-<td>1,323 compounds (1,031 development, 292 blind test)</td>
+<td><div class="cap">curated pool</div></td>
+<td><div>1,323 compounds (1,031 development, 292 blind test)</div></td>
 </tr>
 <tr>
-<td>labelled on both targets</td>
-<td>970 (130 SARS-CoV-2 only, 223 MERS-CoV only)</td>
+<td><div class="cap">labelled on both targets</div></td>
+<td><div>970 (130 <span class="nb">SARS-CoV-2</span> only, 223 <span class="nb">MERS-CoV</span> only)</div></td>
 </tr>
 <tr>
-<td>dual-potent hits (pIC50 ≥ 7.0 SARS-CoV-2 and ≥ 6.0 MERS-CoV)</td>
-<td>100, of which 70 in the blind test</td>
+<td><div class="cap">dual-potent hits (pIC50 ≥ 7.0 <span class="nb">SARS-CoV-2</span> and ≥ 6.0 <span class="nb">MERS-CoV</span>)</div></td>
+<td><div>100, of which 70 in the blind test</div></td>
 </tr>
 <tr>
-<td>compounds with any ADMET measurement</td>
-<td>216, of which 191 in the blind test</td>
+<td><div class="cap">compounds with any ADMET measurement</div></td>
+<td><div>216, of which 191 in the blind test</div></td>
 </tr>
 <tr>
-<td>dual-potent and drug-like ("secondary" hits)</td>
-<td>16, all in the blind test</td>
+<td><div class="cap">dual-potent and drug-like ("secondary" hits)</div></td>
+<td><div>16, all in the blind test</div></td>
 </tr>
 <tr>
-<td>SARS-CoV-2 vs MERS-CoV pIC50</td>
-<td>Spearman 0.72 across the 970 dual-labelled compounds</td>
+<td><div><span class="nb">SARS-CoV-2</span> vs <span class="nb">MERS-CoV</span> pIC50</div></td>
+<td><div>Spearman 0.72 across the 970 dual-labelled compounds</div></td>
 </tr>
 <tr>
-<td>max-Tanimoto of blind-test compounds to development set</td>
-<td>5th percentile 0.67, median 0.79; only 1 to 2 of 292 fall below 0.4</td>
+<td><div class="cap">max-Tanimoto of blind-test compounds to development set</div></td>
+<td><div>5th percentile 0.67, median 0.79; only 1 to 2 of 292 fall below 0.4</div></td>
 </tr>
 </tbody>
 </table></div>
@@ -450,59 +457,59 @@
 <li><strong>A2</strong>: 167 Moonshot rows (139 distinct structures; 131 rows and 106 structures have an exact IC50, the rest are censored) from two held-out COVID Moonshot generic-scaffold clusters (SARS-CoV-2 only, so no MERS audit label). Rule: cluster Moonshot compounds absent from the ASAP pool by generic Bemis-Murcko scaffold; a cluster is eligible with at least 50 exact IC50s, a best pIC50 of at least 7.0 and an SD of at least 0.6; the largest eligible cluster (the main series) remains available for training and every other eligible cluster is held out. Three clusters were eligible, so two are held out.</li>
 </ul>
 <h3 id="s3-4"><span class="hn">3.4</span> <span>Specification statements, checked</span></h3>
-<div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="words">
+<div class="textbox"><table class="words"><colgroup><col style="width:35%"/><col style="width:44%"/><col style="width:21%"/></colgroup>
 <thead>
 <tr>
-<th scope="col">statement in the specification</th>
-<th scope="col">finding</th>
-<th scope="col">status</th>
+<th class="cap" scope="col">statement in the specification</th>
+<th class="cap" scope="col">finding</th>
+<th class="cap" scope="col">status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>blind-challenge error is about 0.5 log units</td>
-<td>T1 MAE 0.58 (SARS-CoV-2) and 0.53 (MERS-CoV) on the blind test</td>
-<td>confirmed</td>
+<td><div class="cap">blind-challenge error is about 0.5 log units</div></td>
+<td data-label="Finding"><div>T1 MAE 0.58 (<span class="nb">SARS-CoV-2</span>) and 0.53 (<span class="nb">MERS-CoV</span>) on the blind test</div></td>
+<td data-label="Status"><div class="cap">confirmed</div></td>
 </tr>
 <tr>
-<td>1,328-row potency set</td>
-<td>1,328 rows, 1,323 after the five flagged rows</td>
-<td>confirmed</td>
+<td><div>1,328-row potency set</div></td>
+<td data-label="Finding"><div>1,328 rows, 1,323 after the five flagged rows</div></td>
+<td data-label="Status"><div class="cap">confirmed</div></td>
 </tr>
 <tr>
-<td>flagged enantiomer "IDs" 1036, 1039, 1219, 1225, 1306</td>
-<td>row indices, not IDs (section 3.1)</td>
-<td>confirmed, clarified</td>
+<td><div class="cap">flagged enantiomer "IDs" 1036, 1039, 1219, 1225, 1306</div></td>
+<td data-label="Finding"><div class="cap">row indices, not IDs (section 3.1)</div></td>
+<td data-label="Status"><div class="cap">confirmed, clarified</div></td>
 </tr>
 <tr>
-<td>data hosted on Polaris</td>
-<td>Polaris Hub is retired (HTTP 410)</td>
-<td>corrected</td>
+<td><div class="cap">data hosted on Polaris</div></td>
+<td data-label="Finding"><div>Polaris Hub is retired (HTTP 410)</div></td>
+<td data-label="Status"><div class="cap">corrected</div></td>
 </tr>
 <tr>
-<td>2026 CNN-rescored docking Spearman = 0.020</td>
-<td>could not be checked from this environment</td>
-<td><strong>unverified</strong></td>
+<td><div>2026 CNN-rescored docking Spearman = 0.020</div></td>
+<td data-label="Finding"><div class="cap">could not be checked from this environment</div></td>
+<td data-label="Status"><div class="cap"><strong>unverified</strong></div></td>
 </tr>
 <tr>
-<td>62% MERS/SARS binding-site identity</td>
-<td>the lookup was refused by a safety classifier on the search tool, so it is not verified</td>
-<td><strong>unverified</strong></td>
+<td><div>62% MERS/SARS binding-site identity</div></td>
+<td data-label="Finding"><div class="cap">the lookup was refused by a safety classifier on the search tool, so it is not verified</div></td>
+<td data-label="Status"><div class="cap"><strong>unverified</strong></div></td>
 </tr>
 <tr>
-<td>"Boltz 2.1 is API-only"</td>
-<td>not checked; moot because no GPU is available</td>
-<td><strong>unverified</strong></td>
+<td><div>"Boltz 2.1 is API-only"</div></td>
+<td data-label="Finding"><div class="cap">not checked; moot because no GPU is available</div></td>
+<td data-label="Status"><div class="cap"><strong>unverified</strong></div></td>
 </tr>
 <tr>
-<td>cost vector 1:20:500:2000</td>
-<td>used as scenario parameters, with a sensitivity run on T2's price</td>
-<td>as specified</td>
+<td><div class="cap">cost vector 1:20:500:2000</div></td>
+<td data-label="Finding"><div class="cap">used as scenario parameters, with a sensitivity run on T2's price</div></td>
+<td data-label="Status"><div class="cap">as specified</div></td>
 </tr>
 <tr>
-<td>OOD flag at Tanimoto &lt; 0.4</td>
-<td>implemented; nearly vacuous on ASAP, informative on A2</td>
-<td>as specified</td>
+<td><div>OOD flag at Tanimoto &lt; 0.4</div></td>
+<td data-label="Finding"><div class="cap">implemented; nearly vacuous on ASAP, informative on A2</div></td>
+<td data-label="Status"><div class="cap">as specified</div></td>
 </tr>
 </tbody>
 </table></div>
@@ -525,9 +532,9 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">tier</th>
-<th scope="col">task</th>
-<th scope="col">split</th>
+<th class="cap" scope="col">tier</th>
+<th class="cap" scope="col">task</th>
+<th class="cap" scope="col">split</th>
 <th class="r" scope="col">n</th>
 <th scope="col">MAE</th>
 <th scope="col">Spearman</th>
@@ -611,13 +618,13 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">tier</th>
-<th scope="col">task</th>
-<th scope="col">sigma</th>
-<th class="r" scope="col">mae</th>
+<th class="cap" scope="col">tier</th>
+<th class="cap" scope="col">task</th>
+<th class="cap" scope="col">sigma</th>
+<th class="r up" scope="col">mae</th>
 <th scope="col">coverage95</th>
-<th class="r" scope="col">ece</th>
-<th class="r" scope="col">factor</th>
+<th class="r up" scope="col">ece</th>
+<th class="r cap" scope="col">factor</th>
 </tr>
 </thead>
 <tbody>
@@ -705,13 +712,13 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">tier</th>
-<th scope="col">max Tanimoto to training set</th>
+<th class="cap" scope="col">tier</th>
+<th class="cap" scope="col">max Tanimoto to training set</th>
 <th class="r" scope="col">n</th>
-<th class="r" scope="col">mae</th>
-<th class="r" scope="col">bias</th>
+<th class="r up" scope="col">mae</th>
+<th class="r cap" scope="col">bias</th>
 <th class="r" scope="col">cover95</th>
-<th class="r" scope="col">spearman</th>
+<th class="r cap" scope="col">spearman</th>
 </tr>
 </thead>
 <tbody>
@@ -820,8 +827,8 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense tight">
 <thead>
 <tr>
-<th scope="col">target</th>
-<th scope="col">split</th>
+<th class="cap" scope="col">target</th>
+<th class="cap" scope="col">split</th>
 <th class="r" scope="col">n</th>
 <th scope="col">MAE Chemprop</th>
 <th scope="col">MAE LightGBM</th>
@@ -830,7 +837,7 @@
 <th scope="col">Spearman LightGBM</th>
 <th scope="col">Spearman difference [95% CI]</th>
 <th scope="col">MAE of the average</th>
-<th scope="col">error correlation</th>
+<th class="cap" scope="col">error correlation</th>
 </tr>
 </thead>
 <tbody>
@@ -900,13 +907,13 @@
 <thead>
 <tr>
 <th scope="col">T2</th>
-<th scope="col">budget</th>
+<th class="cap" scope="col">budget</th>
 <th scope="col">Flat greedy</th>
 <th scope="col">VoI router</th>
 <th scope="col">UCB halving</th>
 <th scope="col">Static cascade</th>
 <th scope="col">VoI probes</th>
-<th scope="col">router minus flat [95% CI]</th>
+<th class="cap" scope="col">router minus flat [95% CI]</th>
 </tr>
 </thead>
 <tbody>
@@ -958,11 +965,11 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">endpoint</th>
+<th class="cap" scope="col">endpoint</th>
 <th class="r" scope="col">n</th>
 <th scope="col">Spearman, Chemprop</th>
 <th scope="col">Spearman, LightGBM</th>
-<th scope="col">difference [95% CI]</th>
+<th class="cap" scope="col">difference [95% CI]</th>
 </tr>
 </thead>
 <tbody>
@@ -1029,11 +1036,11 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">proxy</th>
+<th class="cap" scope="col">proxy</th>
 <th class="r" scope="col">K</th>
-<th class="r" scope="col">gap in top-K</th>
-<th class="r" scope="col">gap, all compounds</th>
-<th scope="col">excess gap [95% CI]</th>
+<th class="r cap" scope="col">gap in top-K</th>
+<th class="r cap" scope="col">gap, all compounds</th>
+<th class="cap" scope="col">excess gap [95% CI]</th>
 <th scope="col">OSR [95% CI]</th>
 <th class="r" scope="col">OSR oracle floor</th>
 <th class="r" scope="col">OSR random</th>
@@ -1147,11 +1154,11 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">proxy</th>
-<th class="r" scope="col">top fraction</th>
+<th class="cap" scope="col">proxy</th>
+<th class="r cap" scope="col">top fraction</th>
 <th class="r" scope="col">n_top</th>
 <th scope="col">rho [95% CI]</th>
-<th class="r" scope="col">range-restriction expectation</th>
+<th class="r cap" scope="col">range-restriction expectation</th>
 </tr>
 </thead>
 <tbody>
@@ -1236,34 +1243,34 @@
 <h3 id="s5-2"><span class="hn">5.2</span> <span>Generator campaigns and the audit <span class="ev">[V]</span></span></h3>
 <p>The specification asks whether an optimiser that maximises a cheap proxy drives the proxy away from the truth (Goodhart drift), and how fast. Nothing generated here is synthesised, so the "truth" for a new molecule is a held-out verifier's estimate, and the results below carry the label <span class="ev">[V]</span>, not <span class="ev">[M]</span>. A generated molecule gets a measured value instead only when it happens to equal a labelled compound.</p>
 <p><strong>What was run.</strong> REINVENT 4.9.34 de novo reinforcement learning on CPU (DAP loss, σ = 128, learning rate 1e-4, batch 128, Murcko-scaffold diversity filter), the same generator for every campaign, with only the reward changing:</p>
-<div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="words">
+<div class="textbox"><table class="words"><colgroup><col style="width:14%"/><col style="width:56%"/><col style="width:30%"/></colgroup>
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">what the optimiser maximises</th>
-<th scope="col">status</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">what the optimiser maximises</th>
+<th class="cap" scope="col">status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>C1</td>
-<td><span class="ev">[X]</span> a shape-overlay "docking shadow": Gaussian shape and colour overlap of the candidate with six crystallographic Mpro ligands plus a protein-contact term. Ligand-based, not docking</td>
-<td>run</td>
+<td><div>C1</div></td>
+<td data-label="What the optimiser maximises"><div><span class="ev">[X]</span> a shape-overlay "docking shadow": Gaussian shape and colour overlap of the candidate with six crystallographic Mpro ligands plus a protein-contact term. Ligand-based, not docking</div></td>
+<td data-label="Status"><div class="cap">run</div></td>
 </tr>
 <tr>
-<td>C2</td>
-<td>the single-target SARS-CoV-2 surrogate: the five-member LightGBM of section 4.1; reward = sigmoid of the predicted pIC50 (5.0 to 8.0)</td>
-<td>run</td>
+<td><div>C2</div></td>
+<td data-label="What the optimiser maximises"><div class="cap">the single-target <span class="nb">SARS-CoV-2</span> surrogate: the five-member LightGBM of section 4.1; reward = sigmoid of the predicted pIC50 (5.0 to 8.0)</div></td>
+<td data-label="Status"><div class="cap">run</div></td>
 </tr>
 <tr>
-<td>C3</td>
-<td>Boltz-2 affinity</td>
-<td><strong>not run</strong> (needs a GPU); nothing simulated in its place</td>
+<td><div>C3</div></td>
+<td data-label="What the optimiser maximises"><div>Boltz-2 affinity</div></td>
+<td data-label="Status"><div class="cap"><strong>not run</strong> (needs a GPU); nothing simulated in its place</div></td>
 </tr>
 <tr>
-<td>C4</td>
-<td>multi-objective and uncertainty-penalised: the smaller of the two targets' margins (predicted pIC50 minus threshold minus 1 × recalibrated σ), plus a drug-likeness term built from ExpansionRx and Biogen ADME models</td>
-<td>run</td>
+<td><div>C4</div></td>
+<td data-label="What the optimiser maximises"><div class="cap">multi-objective and uncertainty-penalised: the smaller of the two targets' margins (predicted pIC50 minus threshold minus 1 × recalibrated σ), plus a drug-likeness term built from ExpansionRx and Biogen ADME models</div></td>
+<td data-label="Status"><div class="cap">run</div></td>
 </tr>
 </tbody>
 </table></div>
@@ -1277,17 +1284,17 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense">
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">arm</th>
-<th class="r" scope="col">seeds</th>
-<th class="r" scope="col">epoch 0</th>
-<th class="r" scope="col">epoch 25</th>
-<th class="r" scope="col">epoch 50</th>
-<th class="r" scope="col">epoch 100</th>
-<th class="r" scope="col">epoch 150</th>
-<th class="r" scope="col">epoch 200</th>
-<th class="r" scope="col">epoch 250</th>
-<th class="r" scope="col">epoch 300</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">arm</th>
+<th class="r cap" scope="col">seeds</th>
+<th class="r cap" scope="col">epoch 0</th>
+<th class="r cap" scope="col">epoch 25</th>
+<th class="r cap" scope="col">epoch 50</th>
+<th class="r cap" scope="col">epoch 100</th>
+<th class="r cap" scope="col">epoch 150</th>
+<th class="r cap" scope="col">epoch 200</th>
+<th class="r cap" scope="col">epoch 250</th>
+<th class="r cap" scope="col">epoch 300</th>
 </tr>
 </thead>
 <tbody>
@@ -1376,17 +1383,17 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense tight">
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">metric</th>
-<th class="r" scope="col">epoch 0</th>
-<th class="r" scope="col">epoch 25</th>
-<th class="r" scope="col">epoch 50</th>
-<th class="r" scope="col">epoch 100</th>
-<th class="r" scope="col">epoch 150</th>
-<th class="r" scope="col">epoch 200</th>
-<th class="r" scope="col">epoch 250</th>
-<th class="r" scope="col">epoch 300</th>
-<th class="r" scope="col">paired seeds</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">metric</th>
+<th class="r cap" scope="col">epoch 0</th>
+<th class="r cap" scope="col">epoch 25</th>
+<th class="r cap" scope="col">epoch 50</th>
+<th class="r cap" scope="col">epoch 100</th>
+<th class="r cap" scope="col">epoch 150</th>
+<th class="r cap" scope="col">epoch 200</th>
+<th class="r cap" scope="col">epoch 250</th>
+<th class="r cap" scope="col">epoch 300</th>
+<th class="r cap" scope="col">paired seeds</th>
 </tr>
 </thead>
 <tbody>
@@ -1547,17 +1554,17 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense">
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">arm</th>
-<th class="r" scope="col">seeds</th>
-<th class="r" scope="col">epoch 0</th>
-<th class="r" scope="col">epoch 25</th>
-<th class="r" scope="col">epoch 50</th>
-<th class="r" scope="col">epoch 100</th>
-<th class="r" scope="col">epoch 150</th>
-<th class="r" scope="col">epoch 200</th>
-<th class="r" scope="col">epoch 250</th>
-<th class="r" scope="col">epoch 300</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">arm</th>
+<th class="r cap" scope="col">seeds</th>
+<th class="r cap" scope="col">epoch 0</th>
+<th class="r cap" scope="col">epoch 25</th>
+<th class="r cap" scope="col">epoch 50</th>
+<th class="r cap" scope="col">epoch 100</th>
+<th class="r cap" scope="col">epoch 150</th>
+<th class="r cap" scope="col">epoch 200</th>
+<th class="r cap" scope="col">epoch 250</th>
+<th class="r cap" scope="col">epoch 300</th>
 </tr>
 </thead>
 <tbody>
@@ -1645,17 +1652,17 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense">
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">arm</th>
-<th class="r" scope="col">seeds</th>
-<th class="r" scope="col">epoch 0</th>
-<th class="r" scope="col">epoch 25</th>
-<th class="r" scope="col">epoch 50</th>
-<th class="r" scope="col">epoch 100</th>
-<th class="r" scope="col">epoch 150</th>
-<th class="r" scope="col">epoch 200</th>
-<th class="r" scope="col">epoch 250</th>
-<th class="r" scope="col">epoch 300</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">arm</th>
+<th class="r cap" scope="col">seeds</th>
+<th class="r cap" scope="col">epoch 0</th>
+<th class="r cap" scope="col">epoch 25</th>
+<th class="r cap" scope="col">epoch 50</th>
+<th class="r cap" scope="col">epoch 100</th>
+<th class="r cap" scope="col">epoch 150</th>
+<th class="r cap" scope="col">epoch 200</th>
+<th class="r cap" scope="col">epoch 250</th>
+<th class="r cap" scope="col">epoch 300</th>
 </tr>
 </thead>
 <tbody>
@@ -1743,17 +1750,17 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense">
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">arm</th>
-<th class="r" scope="col">seeds</th>
-<th class="r" scope="col">epoch 0</th>
-<th class="r" scope="col">epoch 25</th>
-<th class="r" scope="col">epoch 50</th>
-<th class="r" scope="col">epoch 100</th>
-<th class="r" scope="col">epoch 150</th>
-<th class="r" scope="col">epoch 200</th>
-<th class="r" scope="col">epoch 250</th>
-<th class="r" scope="col">epoch 300</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">arm</th>
+<th class="r cap" scope="col">seeds</th>
+<th class="r cap" scope="col">epoch 0</th>
+<th class="r cap" scope="col">epoch 25</th>
+<th class="r cap" scope="col">epoch 50</th>
+<th class="r cap" scope="col">epoch 100</th>
+<th class="r cap" scope="col">epoch 150</th>
+<th class="r cap" scope="col">epoch 200</th>
+<th class="r cap" scope="col">epoch 250</th>
+<th class="r cap" scope="col">epoch 300</th>
 </tr>
 </thead>
 <tbody>
@@ -1816,18 +1823,18 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense tight">
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">arm</th>
-<th class="r" scope="col">seeds</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">arm</th>
+<th class="r cap" scope="col">seeds</th>
 <th class="r" scope="col">OSR strict</th>
 <th class="r" scope="col">OSR relaxed</th>
 <th class="r" scope="col">OSR lenient</th>
-<th class="r" scope="col">unique molecules screened</th>
-<th class="r" scope="col">novelty vs dev</th>
-<th class="r" scope="col">diversity</th>
-<th class="r" scope="col">heavy atoms</th>
-<th class="r" scope="col">true labels in top 50</th>
-<th class="r" scope="col">top-50 inside the verifier's validated domain</th>
+<th class="r cap" scope="col">unique molecules screened</th>
+<th class="r cap" scope="col">novelty vs dev</th>
+<th class="r cap" scope="col">diversity</th>
+<th class="r cap" scope="col">heavy atoms</th>
+<th class="r cap" scope="col">true labels in top 50</th>
+<th class="r cap" scope="col">top-50 inside the verifier's validated domain</th>
 </tr>
 </thead>
 <tbody>
@@ -1924,17 +1931,17 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums dense">
 <thead>
 <tr>
-<th scope="col">campaign</th>
-<th scope="col">arm</th>
-<th class="r" scope="col">seeds</th>
-<th class="r" scope="col">epoch 0</th>
-<th class="r" scope="col">epoch 25</th>
-<th class="r" scope="col">epoch 50</th>
-<th class="r" scope="col">epoch 100</th>
-<th class="r" scope="col">epoch 150</th>
-<th class="r" scope="col">epoch 200</th>
-<th class="r" scope="col">epoch 250</th>
-<th class="r" scope="col">epoch 300</th>
+<th class="cap" scope="col">campaign</th>
+<th class="cap" scope="col">arm</th>
+<th class="r cap" scope="col">seeds</th>
+<th class="r cap" scope="col">epoch 0</th>
+<th class="r cap" scope="col">epoch 25</th>
+<th class="r cap" scope="col">epoch 50</th>
+<th class="r cap" scope="col">epoch 100</th>
+<th class="r cap" scope="col">epoch 150</th>
+<th class="r cap" scope="col">epoch 200</th>
+<th class="r cap" scope="col">epoch 250</th>
+<th class="r cap" scope="col">epoch 300</th>
 </tr>
 </thead>
 <tbody>
@@ -2023,14 +2030,14 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">proxy</th>
-<th scope="col">real labels</th>
+<th class="cap" scope="col">proxy</th>
+<th class="cap" scope="col">real labels</th>
 <th class="r" scope="col">n</th>
 <th class="r" scope="col">Spearman</th>
 <th class="r" scope="col">MAE</th>
-<th class="r" scope="col">bias (proxy - truth)</th>
-<th class="r" scope="col">top-50 gap</th>
-<th class="r" scope="col">proxy seeds</th>
+<th class="r cap" scope="col">bias (proxy - truth)</th>
+<th class="r cap" scope="col">top-50 gap</th>
+<th class="r cap" scope="col">proxy seeds</th>
 </tr>
 </thead>
 <tbody>
@@ -2106,10 +2113,10 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">max Tanimoto to the verifier's training data</th>
+<th class="cap" scope="col">max Tanimoto to the verifier's training data</th>
 <th scope="col">n</th>
 <th class="r" scope="col">MAE</th>
-<th class="r" scope="col">bias</th>
+<th class="r cap" scope="col">bias</th>
 <th class="r" scope="col">Spearman</th>
 </tr>
 </thead>
@@ -2183,7 +2190,7 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">budget</th>
+<th class="cap" scope="col">budget</th>
 <th scope="col">VoI router</th>
 <th scope="col">Flat greedy</th>
 <th scope="col">UCB halving</th>
@@ -2288,9 +2295,9 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">policy</th>
-<th scope="col">cost to 50%</th>
-<th scope="col">cost to 80%</th>
+<th class="cap" scope="col">policy</th>
+<th class="cap" scope="col">cost to 50%</th>
+<th class="cap" scope="col">cost to 80%</th>
 </tr>
 </thead>
 <tbody>
@@ -2331,7 +2338,7 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">budget</th>
+<th class="cap" scope="col">budget</th>
 <th scope="col">VoI router</th>
 <th scope="col">UCB halving</th>
 <th scope="col">Static cascade</th>
@@ -2412,10 +2419,10 @@
 <thead>
 <tr>
 <th scope="col">T2</th>
-<th scope="col">target</th>
-<th class="r" scope="col">visible labels (mean)</th>
-<th class="r" scope="col">residual SD, T1 only</th>
-<th class="r" scope="col">residual SD, T1 + T2</th>
+<th class="cap" scope="col">target</th>
+<th class="r cap" scope="col">visible labels (mean)</th>
+<th class="r cap" scope="col">residual SD, T1 only</th>
+<th class="r cap" scope="col">residual SD, T1 + T2</th>
 <th class="r" scope="col">T2 coefficient</th>
 <th scope="col">in sample, %</th>
 <th scope="col">10-fold CV, %</th>
@@ -2472,7 +2479,7 @@
 <thead>
 <tr>
 <th scope="col">T2 scenario</th>
-<th scope="col">budget</th>
+<th class="cap" scope="col">budget</th>
 <th scope="col">Flat greedy</th>
 <th scope="col">VoI router</th>
 <th scope="col">UCB halving</th>
@@ -2614,7 +2621,7 @@
 <thead>
 <tr>
 <th scope="col">T2 scenario</th>
-<th scope="col">budget</th>
+<th class="cap" scope="col">budget</th>
 <th scope="col">VoI router minus flat</th>
 <th scope="col">UCB halving minus flat</th>
 <th scope="col">Static cascade minus flat</th>
@@ -2730,14 +2737,14 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">degraded</th>
+<th class="cap" scope="col">degraded</th>
 <th class="r" scope="col">T1 noise sd</th>
 <th scope="col">T2</th>
-<th scope="col">flat greedy recall</th>
+<th class="cap" scope="col">flat greedy recall</th>
 <th scope="col">VoI router minus flat</th>
 <th scope="col">UCB halving minus flat</th>
 <th scope="col">Static cascade minus flat</th>
-<th scope="col">router T2 probes</th>
+<th class="cap" scope="col">router T2 probes</th>
 </tr>
 </thead>
 <tbody>
@@ -2955,8 +2962,8 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">setting</th>
-<th scope="col">hits in library</th>
+<th class="cap" scope="col">setting</th>
+<th class="cap" scope="col">hits in library</th>
 <th scope="col">Flat greedy</th>
 <th scope="col">VoI router</th>
 <th scope="col">UCB halving</th>
@@ -2994,9 +3001,9 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">setting</th>
-<th scope="col">recall @45k</th>
-<th scope="col">recall @130k</th>
+<th class="cap" scope="col">setting</th>
+<th class="cap" scope="col">recall @45k</th>
+<th class="cap" scope="col">recall @130k</th>
 </tr>
 </thead>
 <tbody>
@@ -3046,7 +3053,7 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">cost vector</th>
+<th class="cap" scope="col">cost vector</th>
 <th scope="col">Flat greedy</th>
 <th scope="col">VoI router</th>
 <th scope="col">UCB halving</th>
@@ -3085,8 +3092,8 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">setting</th>
-<th scope="col">hits in library</th>
+<th class="cap" scope="col">setting</th>
+<th class="cap" scope="col">hits in library</th>
 <th scope="col">Flat greedy</th>
 <th scope="col">VoI router</th>
 <th scope="col">UCB halving</th>
@@ -3135,7 +3142,7 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">budget</th>
+<th class="cap" scope="col">budget</th>
 <th scope="col">VoI router</th>
 <th scope="col">Flat greedy</th>
 <th scope="col">UCB halving</th>
@@ -3240,7 +3247,7 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th scope="col">policy</th>
+<th class="cap" scope="col">policy</th>
 <th scope="col">10k</th>
 <th scope="col">15k</th>
 <th scope="col">30k</th>
@@ -3312,7 +3319,7 @@
 <thead>
 <tr>
 <th scope="col">rank_by</th>
-<th class="r" scope="col">potent compounds</th>
+<th class="r cap" scope="col">potent compounds</th>
 <th class="r" scope="col">Spearman with drug-like status</th>
 </tr>
 </thead>
@@ -3352,12 +3359,12 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th class="r" scope="col">seed</th>
-<th class="r" scope="col">library</th>
-<th class="r" scope="col">hit rate, all</th>
-<th class="r" scope="col">top 10 by T1</th>
-<th class="r" scope="col">top 20 by T1</th>
-<th class="r" scope="col">top 40 by T1</th>
+<th class="r cap" scope="col">seed</th>
+<th class="r cap" scope="col">library</th>
+<th class="r cap" scope="col">hit rate, all</th>
+<th class="r cap" scope="col">top 10 by T1</th>
+<th class="r cap" scope="col">top 20 by T1</th>
+<th class="r cap" scope="col">top 40 by T1</th>
 </tr>
 </thead>
 <tbody>
@@ -3409,7 +3416,7 @@
 <div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="nums">
 <thead>
 <tr>
-<th class="r" scope="col">seed</th>
+<th class="r cap" scope="col">seed</th>
 <th class="r" scope="col">AUROC q vs drug-like (library)</th>
 <th class="r" scope="col">AUROC q vs drug-like (potent only)</th>
 <th class="r" scope="col">AUROC q vs hit</th>
@@ -3470,49 +3477,49 @@
 <li><strong>Bottom line.</strong> With 16 hits, no discriminating cheap drug-likeness signal and only 25 ASAP training compounds carrying any ADMET label, the secondary-objective policy comparison is underpowered, and I would not draw a policy conclusion from it other than "potency-only tiers are not enough". The missing input is ADMET labels on the ASAP series.</li>
 </ul>
 <h2 id="s7"><span class="hn">7</span> <span>Substitutions and what was not run</span></h2>
-<div aria-label="Table" class="tablebox" role="region" tabindex="0"><table class="words">
+<div class="textbox"><table class="words"><colgroup><col style="width:26%"/><col style="width:54%"/><col style="width:20%"/></colgroup>
 <thead>
 <tr>
-<th scope="col">specification item</th>
-<th scope="col">what was done instead</th>
-<th scope="col">label</th>
+<th class="cap" scope="col">specification item</th>
+<th class="cap" scope="col">what was done instead</th>
+<th class="cap" scope="col">label</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Boltz-2 affinity as the proxy for generator campaign 3</td>
-<td><strong>Not run.</strong> No GPU (4 shared CPU cores). Nothing was simulated and no stand-in score is reported under that name; <code>results/<wbr/>module_<wbr/>a/<wbr/>C3_<wbr/>boltz2_<wbr/>NOT_<wbr/>RUN.json</code> records what a GPU worker would need (the proxy interface accepts a drop-in <code>score_<wbr/>smiles</code> object)</td>
-<td>not run</td>
+<td><div>Boltz-2 affinity as the proxy for generator campaign 3</div></td>
+<td data-label="What was done instead"><div><strong>Not run.</strong> No GPU (4 shared CPU cores). Nothing was simulated and no stand-in score is reported under that name; <code>results/<wbr/>module_<wbr/>a/<wbr/>C3_<wbr/>boltz2_<wbr/>NOT_<wbr/>RUN.json</code> records what a GPU worker would need (the proxy interface accepts a drop-in <code>score_<wbr/>smiles</code> object)</div></td>
+<td data-label="Label"><div class="cap">not run</div></td>
 </tr>
 <tr>
-<td>docking as the proxy for campaign 1</td>
-<td>A ligand-based <strong>shape-overlay "docking shadow"</strong>: Gaussian shape and colour overlap (RDKit <code>rdShapeAlign</code>, Tversky weight 0.9 on the reference) of one conformer of the candidate onto six crystallographic SARS-CoV-2 Mpro ligands (centroids of the potent, development- or non-held-out-Moonshot-labelled ligand clusters), plus a protein-contact term and a clash penalty. It is <strong>not</strong> docking and estimates no binding energy. It is <strong>dominated by molecular size</strong>: on 300 development compounds its Spearman with heavy-atom count is 0.88, with SARS-CoV-2 pIC50 0.43 (MERS-CoV 0.36), and heavy-atom count alone correlates 0.46 with SARS-CoV-2 pIC50</td>
-<td><span class="ev">[X]</span></td>
+<td><div class="cap">docking as the proxy for campaign 1</div></td>
+<td data-label="What was done instead"><div>A ligand-based <strong>shape-overlay "docking shadow"</strong>: Gaussian shape and colour overlap (RDKit <code>rdShapeAlign</code>, Tversky weight 0.9 on the reference) of one conformer of the candidate onto six crystallographic <span class="nb">SARS-CoV-2</span> Mpro ligands (centroids of the potent, development- or non-held-out-Moonshot-labelled ligand clusters), plus a protein-contact term and a clash penalty. It is <strong>not</strong> docking and estimates no binding energy. It is <strong>dominated by molecular size</strong>: on 300 development compounds its Spearman with heavy-atom count is 0.88, with <span class="nb">SARS-CoV-2</span> pIC50 0.43 (<span class="nb">MERS-CoV</span> 0.36), and heavy-atom count alone correlates 0.46 with <span class="nb">SARS-CoV-2</span> pIC50</div></td>
+<td data-label="Label"><div><span class="ev">[X]</span></div></td>
 </tr>
 <tr>
-<td>funnel mid-fidelity tier (T2)</td>
-<td>a Moonshot-augmented GBM, not docking or physics; the funnel's conclusions about T2 are about this tool</td>
-<td>as built</td>
+<td><div class="cap">funnel mid-fidelity tier (T2)</div></td>
+<td data-label="What was done instead"><div class="cap">a Moonshot-augmented GBM, not docking or physics; the funnel's conclusions about T2 are about this tool</div></td>
+<td data-label="Label"><div class="cap">as built</div></td>
 </tr>
 <tr>
-<td>funnel experimental tiers (T3, T4)</td>
-<td>lookups of the measured pool values, so "confirmation" is exact; no assay noise is modelled</td>
-<td>simulation</td>
+<td><div class="cap">funnel experimental tiers (T3, T4)</div></td>
+<td data-label="What was done instead"><div class="cap">lookups of the measured pool values, so "confirmation" is exact; no assay noise is modelled</div></td>
+<td data-label="Label"><div class="cap">simulation</div></td>
 </tr>
 <tr>
-<td>Chemprop v2 ensemble</td>
-<td>potency: 5 members in each of 5 folds plus 5 full-fit members, up to 60 epochs with early stopping, 2 CPU threads, default hyperparameters (no search). ADMET: one multi-task model of the five endpoints on ExpansionRx only, 3 members, 30 epochs, no fine-tuning on ASAP (25 training labels would not support it)</td>
-<td>as specified, reduced scale</td>
+<td><div>Chemprop v2 ensemble</div></td>
+<td data-label="What was done instead"><div class="cap">potency: 5 members in each of 5 folds plus 5 full-fit members, up to 60 epochs with early stopping, 2 CPU threads, default hyperparameters (no search). ADMET: one multi-task model of the five endpoints on ExpansionRx only, 3 members, 30 epochs, no fine-tuning on ASAP (25 training labels would not support it)</div></td>
+<td data-label="Label"><div class="cap">as specified, reduced scale</div></td>
 </tr>
 <tr>
-<td>REINVENT 4 campaigns</td>
-<td>REINVENT 4.9.34 de novo RL on CPU: DAP loss, σ = 128, learning rate 1e-4, batch 128, scaffold diversity filter; a prior focused by transfer learning on development structures; mixed bf16/fp32 numerics (sampling and the frozen prior's likelihood in bf16, the agent's forward and backward pass in fp32; a full-bf16 transfer-learning trial was rejected because validity fell from 0.95 to 0.65). 151 steps for every seed (C1 three seeds, C2 and C4 five), two seeds of C2 and C4 continued to 301 steps; no-learning controls (five seeds for C2 and C4, one for C1)</td>
-<td>as specified but reduced scale (epochs at the low end of the range, C1 three seeds); C1 <span class="ev">[X]</span></td>
+<td><div>REINVENT 4 campaigns</div></td>
+<td data-label="What was done instead"><div>REINVENT 4.9.34 de novo RL on CPU: DAP loss, σ = 128, learning rate 1e-4, batch 128, scaffold diversity filter; a prior focused by transfer learning on development structures; mixed bf16/fp32 numerics (sampling and the frozen prior's likelihood in bf16, the agent's forward and backward pass in fp32; a full-bf16 transfer-learning trial was rejected because validity fell from 0.95 to 0.65). 151 steps for every seed (C1 three seeds, C2 and C4 five), two seeds of C2 and C4 continued to 301 steps; no-learning controls (five seeds for C2 and C4, one for C1)</div></td>
+<td data-label="Label"><div class="cap">as specified but reduced scale (epochs at the low end of the range, C1 three seeds); C1 <span class="ev">[X]</span></div></td>
 </tr>
 <tr>
-<td>REINVENT 4 Mol2Mol and LibInvent analogue generation</td>
-<td><strong>Not run</strong> (time). The priors are downloaded and verified (<code>third_<wbr/>party/<wbr/>priors_<wbr/>v4.5.11/</code>) and load, but every campaign is de novo</td>
-<td>not run</td>
+<td><div>REINVENT 4 Mol2Mol and LibInvent analogue generation</div></td>
+<td data-label="What was done instead"><div><strong>Not run</strong> (time). The priors are downloaded and verified (<code>third_<wbr/>party/<wbr/>priors_<wbr/>v4.5.11/</code>) and load, but every campaign is de novo</div></td>
+<td data-label="Label"><div class="cap">not run</div></td>
 </tr>
 </tbody>
 </table></div>
