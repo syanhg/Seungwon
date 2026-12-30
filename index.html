@@ -51,41 +51,14 @@
         letter-spacing: -0.04em;
       }
 
-      nav {
-        display: flex;
-        gap: 4px;
-        margin: 0 0 16px;
-      }
-
       #uk-time {
-        margin-left: 6px;
+        margin: 0 0 16px;
         color: #999999;
         line-height: 18px;
       }
 
       p {
         margin: 0 0 13px;
-      }
-
-      .images {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-        margin-top: 24px;
-      }
-
-      .images img {
-        display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1;
-        object-fit: cover;
-      }
-
-      @media (max-width: 560px) {
-        .images {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
       }
 
       a {
@@ -97,45 +70,12 @@
       a:hover {
         text-decoration-style: solid;
       }
-
-      nav a {
-        position: relative;
-        display: flex;
-        align-items: center;
-        height: 18px;
-        padding: 0 3px;
-        background: #3171de;
-        color: #fff;
-        text-decoration: none;
-      }
-
-      /* Invisible larger tap area, since the buttons are small */
-      nav a::after {
-        content: "";
-        position: absolute;
-        inset: -8px -2px;
-      }
-
-      nav a:hover {
-        background: #2459b5;
-      }
     </style>
   </head>
   <body>
     <main>
       <h1>Seungwon Yang</h1>
-      <nav aria-label="Contact">
-        <a href="https://x.com/Swdvvv0">X</a>
-        <a href="https://www.linkedin.com/in/seungwonyang/">LinkedIn</a>
-        <!-- TODO: add the email address after "mailto:" -->
-        <a href="mailto:" aria-label="Email">
-          <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" aria-hidden="true">
-            <rect x="0.5" y="0.5" width="13" height="10" />
-            <path d="M0.5 0.8 7 6l6.5-5.2" />
-          </svg>
-        </a>
-        <span id="uk-time"></span>
-      </nav>
+      <p id="uk-time"></p>
       <p>
         Pharmacology student at
         <a href="https://www.nottingham.ac.uk/">University of Nottingham</a>,
@@ -149,12 +89,6 @@
         cardiovascular pharmacology
       </p>
       <p>Outside of work &amp; research I enjoy playing Ice Hockey.</p>
-      <div class="images">
-        <img src="images/misty-hill.webp" width="520" height="520" alt="Painting of a misty hill with two deer, a bird in flight and snowdrops" />
-        <img src="images/sea-cliffs.webp" width="520" height="520" alt="Painting of white sea cliffs with a person walking two dogs" />
-        <img src="images/sheep-and-snowdrops.webp" width="442" height="442" alt="Painting of sheep on a green hill behind trees and snowdrops" />
-        <img src="images/bird-on-branch.webp" width="520" height="520" alt="Painting of a bird on a branch in front of a green hill and purple sky" />
-      </div>
     </main>
     <script>
       const ukTime = document.getElementById("uk-time");
