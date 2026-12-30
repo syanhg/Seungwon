@@ -30,6 +30,7 @@
         --ink: #111110;
         --ink-soft: #4e4e4a;
         --ink-faint: #7c7c76;
+        --contact: #6b6b66;
         --rule: #d9d8d3;
         --rule-soft: #ebeae5;
         --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -42,6 +43,7 @@
           --ink: #e9e8e2;
           --ink-soft: #a9a8a0;
           --ink-faint: #85847d;
+          --contact: #a9a8a0;
           --rule: #36352f;
           --rule-soft: #26251f;
           color-scheme: dark;
@@ -52,6 +54,7 @@
         --ink: #e9e8e2;
         --ink-soft: #a9a8a0;
         --ink-faint: #85847d;
+        --contact: #a9a8a0;
         --rule: #36352f;
         --rule-soft: #26251f;
         color-scheme: dark;
@@ -92,6 +95,17 @@
         font-family: var(--sans); font-weight: 400; font-size: 15.5px; line-height: 1.5;
         color: var(--ink-soft);
       }
+
+      .contact {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px;
+        margin: 18px 0 0; font-family: var(--sans); font-size: 14px; line-height: 28px;
+      }
+      .contact a {
+        display: flex; align-items: center; gap: 7px;
+        color: var(--contact); text-decoration: none;
+      }
+      .contact a:hover { color: var(--ink); }
+      .contact svg { width: 14px; height: 14px; fill: currentColor; }
 
       /* ---------- contents ---------- */
       nav.toc { margin: 72px 0 0; font-family: var(--sans); font-size: 16px; line-height: 1.4; }
@@ -342,6 +356,26 @@
         <p class="subtitle">
           Escalation policies and proxy drift across four verification tiers
         </p>
+        <nav class="contact" aria-label="Contact">
+          <a href="mailto:mbysy2@nottingham.ac.uk" aria-label="Email mbysy2@nottingham.ac.uk">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 3h20a2 2 0 0 1 2 2v.6l-12 7.6L0 5.6V5a2 2 0 0 1 2-2ZM0 8v11a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V8l-12 7.6Z" />
+            </svg>
+            mbysy2@nottingham.ac.uk
+          </a>
+          <a href="https://www.linkedin.com/in/seungwonyang/" aria-label="LinkedIn /in/seungwonyang">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+            </svg>
+            /in/seungwonyang
+          </a>
+          <a href="https://x.com/Swdvvv0" aria-label="X @Swdvvv0">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+            </svg>
+            @Swdvvv0
+          </a>
+        </nav>
       </header>
 
       <nav class="toc" aria-label="Contents">
