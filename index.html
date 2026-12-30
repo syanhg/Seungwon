@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:opsz@6..72&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
     />
     <style>
       body {
@@ -52,19 +52,16 @@
       nav {
         display: flex;
         gap: 12px;
-        margin: 0 0 13px;
       }
 
       #uk-time {
-        margin: 0;
+        margin: 0 0 16px;
         color: #999999;
+        line-height: 18px;
       }
 
       p {
         margin: 0 0 13px;
-        font-family: "Newsreader", Georgia, serif;
-        /* Newsreader looks smaller than Inter at the same size */
-        font-size: 16px;
       }
 
       a {
@@ -81,10 +78,7 @@
   <body>
     <main>
       <h1>Seungwon Yang</h1>
-      <nav aria-label="Contact">
-        <a href="https://x.com/Swdvvv0">X</a>
-        <a href="https://www.linkedin.com/in/seungwonyang/">LinkedIn</a>
-      </nav>
+      <p id="uk-time"></p>
       <p>
         Pharmacology student at
         <a href="https://www.nottingham.ac.uk/">University of Nottingham</a>,
@@ -97,7 +91,10 @@
         drive vasoconstriction.
       </p>
       <p>Outside of work &amp; research I enjoy playing ice hockey.</p>
-      <p id="uk-time"></p>
+      <nav aria-label="Contact">
+        <a href="https://x.com/Swdvvv0">X</a>
+        <a href="https://www.linkedin.com/in/seungwonyang/">LinkedIn</a>
+      </nav>
     </main>
     <script>
       const ukTime = document.getElementById("uk-time");
