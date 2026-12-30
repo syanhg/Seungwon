@@ -20,8 +20,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" />
     <style>
       /* ------------------------------------------------------------------
-         Research article — set as a journal article: one reading measure, figures
-         numbered and captioned, hairline rules, monochrome throughout.
+         Research article — set as a journal article: text, tables and figures share
+         one column width, figures numbered and captioned, no divider rules,
+         monochrome throughout.
          ------------------------------------------------------------------ */
 
       :root {
@@ -64,7 +65,7 @@
         background: var(--bg);
         color: var(--ink);
         font-family: var(--serif);
-        font-size: 16px;
+        font-size: 17px;
         line-height: 1.6;
         font-feature-settings: "kern" 1;
       }
@@ -74,52 +75,39 @@
         outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 0;
       }
 
-      /* ---------- page frame ---------- */
-      .shell {
-        display: grid;
-        grid-template-columns: minmax(0, 752px) 168px;
-        justify-content: center;
-        gap: 0 48px;
-        max-width: 968px;
-        margin: 0 auto;
-      }
-      header.head { grid-column: 1; grid-row: 1; padding: 64px 0 0; min-width: 0; }
-      article { grid-column: 1; grid-row: 2; min-width: 0; }
-      nav.toc { grid-column: 2; grid-row: 2; position: sticky; top: 36px; align-self: start; margin-top: 6px; }
-
-      /* every run of prose sits on a single measure; figures run wider */
-      .m { max-width: 648px; }
+      /* ---------- page frame: everything fills this one column ---------- */
+      .shell { max-width: 720px; margin: 0 auto; }
+      header.head { padding: 96px 0 0; }
 
       /* ---------- title block ---------- */
-      .kicker {
-        display: inline-block; margin: 0 0 30px;
-        font-family: var(--sans); font-size: 10.5px; font-weight: 500;
-        letter-spacing: 0.13em; text-transform: uppercase;
-        color: var(--ink-faint); text-decoration: none;
-      }
-      .kicker:hover { color: var(--ink); }
       h1 {
-        margin: 0;
-        font-family: var(--serif); font-weight: 600; font-size: 38px; line-height: 1.12;
-        letter-spacing: -0.012em;
+        margin: 0; text-align: center; text-wrap: balance;
+        font-family: var(--serif); font-weight: 400; font-size: 56px; line-height: 1.12;
+        letter-spacing: -0.015em;
+        font-optical-sizing: none; /* keep the sturdier text cut at display size */
       }
       .subtitle {
-        margin: 13px 0 0; max-width: 640px;
-        font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.34;
-        color: var(--ink-soft); text-wrap: pretty;
+        margin: 24px auto 0; max-width: 560px;
+        text-align: center; text-wrap: balance;
+        font-family: var(--sans); font-weight: 400; font-size: 17px; line-height: 1.5;
+        color: var(--ink-soft);
       }
-      .abstract {
-        margin: 28px 0 0; max-width: 648px;
-        font-size: 15.5px; line-height: 1.6; text-wrap: pretty;
+
+      /* ---------- contents ---------- */
+      nav.toc { margin: 72px 0 0; font-family: var(--sans); font-size: 16px; line-height: 1.4; }
+      nav.toc p { margin: 0; font-family: var(--serif); font-size: 23px; line-height: 1.3; font-optical-sizing: none; }
+      nav.toc .tg { margin: 34px 0 14px; }
+      nav.toc ol { margin: 0; padding: 0; list-style: none; }
+      nav.toc li { margin: 0; padding: 0; }
+      nav.toc a {
+        display: flex; justify-content: space-between; gap: 24px;
+        padding: 5px 0; text-decoration: none;
       }
-      .abstract .ri { font-weight: 600; }
+      nav.toc a:hover { color: var(--ink-faint); }
+      nav.toc .tn { font-variant-numeric: tabular-nums; }
 
       /* ---------- header matter ---------- */
-      .meta {
-        max-width: 648px;
-        border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-        padding: 14px 0 15px; margin: 34px 0 44px;
-      }
+      .meta { margin: 64px 0 0; }
       .meta dl { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 5px 20px; margin: 0; }
       .meta dt {
         font-family: var(--sans); font-size: 9.5px; font-weight: 500;
@@ -130,25 +118,27 @@
 
       /* ---------- section headings ---------- */
       h2 {
-        margin: 54px 0 10px; max-width: 648px;
+        margin: 60px 0 10px; scroll-margin-top: 28px;
         padding-left: 1.7em; text-indent: -1.7em;
         font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.26;
         letter-spacing: -0.005em;
       }
       h2 .hn { display: inline-block; width: 1.7em; text-indent: 0; font-weight: 400; color: var(--ink-faint); }
       h3 {
-        margin: 32px 0 2px; max-width: 648px;
-        font-family: var(--serif); font-size: 16px; font-weight: 600; line-height: 1.4;
+        margin: 32px 0 2px;
+        font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.4;
       }
 
       /* ---------- body type ---------- */
-      p { margin: 13px 0; max-width: 648px; text-wrap: pretty; }
+      p { margin: 13px 0; text-wrap: pretty; }
       strong, b { font-weight: 600; }
+      sup { line-height: 0; }
+      .nb { white-space: nowrap; }
       mark { background: none; color: var(--ink); font-weight: 600; }
-      .fine { font-size: 14.5px; line-height: 1.58; color: var(--ink-soft); }
+      .fine { font-size: 15.5px; line-height: 1.58; color: var(--ink-soft); }
       code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86em; }
 
-      ul, ol { margin: 14px 0; max-width: 648px; padding-left: 1.5em; }
+      ul, ol { margin: 14px 0; padding-left: 1.5em; }
       li { margin: 8px 0; padding-left: 0.15em; }
       li::marker { color: var(--ink-faint); font-family: var(--sans); font-size: 0.82em; }
       ol.plain { list-style: decimal; }
@@ -162,15 +152,14 @@
 
       /* ---------- displayed statement ---------- */
       .stmt {
-        max-width: 648px; margin: 30px 0; padding: 17px 0 18px;
-        border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+        margin: 18px 0 28px;
       }
-      .stmt p { margin: 0; font-size: 17px; line-height: 1.5; }
-      .stmt p + p { margin-top: 10px; font-size: 14.5px; line-height: 1.56; color: var(--ink-soft); }
+      .stmt p { margin: 0; font-size: 19px; line-height: 1.5; }
+      .stmt p + p { margin-top: 10px; font-size: 15.5px; line-height: 1.56; color: var(--ink-soft); }
 
       /* ---------- tables ---------- */
       .tbl {
-        width: 100%; max-width: 648px; border-collapse: collapse;
+        width: 100%; border-collapse: collapse;
         margin: 20px 0; font-size: 14.5px; line-height: 1.5;
       }
       .tbl caption {
@@ -178,11 +167,9 @@
         font-size: 14px; line-height: 1.55; color: var(--ink-soft);
       }
       .tbl th, .tbl td {
-        padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule-soft);
+        padding: 6px 14px 6px 0;
         vertical-align: baseline; text-align: left; font-weight: 400;
       }
-      .tbl tr:first-child th, .tbl tr:first-child td { border-top: 1px solid var(--rule); }
-      .tbl tr:last-child th, .tbl tr:last-child td { border-bottom: 1px solid var(--rule); }
       .tbl td:last-child, .tbl th:last-child { padding-right: 0; }
       .tbl .k {
         width: 44px; font-family: var(--sans); font-size: 11px;
@@ -197,14 +184,12 @@
 
       /* ---------- figures ---------- */
       figure {
-        margin: 36px 0 34px; max-width: 752px;
-        border-top: 1px solid var(--rule);
-        padding-top: 18px;
+        margin: 40px 0;
       }
-      .figbox { overflow-x: auto; padding-bottom: 14px; border-bottom: 1px solid var(--rule-soft); }
+      .figbox { overflow-x: auto; }
       svg.fig { display: block; width: 100%; min-width: 560px; height: auto; color: var(--ink); }
       figcaption {
-        margin-top: 13px; max-width: 648px;
+        margin-top: 13px;
         font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
       }
       figcaption b { color: var(--ink); font-weight: 600; }
@@ -266,9 +251,7 @@
 
       /* ---------- budget inset ---------- */
       .inset {
-        max-width: 648px; margin: 32px 0;
-        border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-        padding: 16px 0 18px;
+        margin: 40px 0;
       }
       .inset .ih { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
       .inset .is { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
@@ -304,7 +287,7 @@
         align-items: center; gap: 14px;
       }
       .barhead {
-        padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid var(--rule-soft);
+        margin-bottom: 10px;
         font-family: var(--sans); font-size: 9.5px; font-weight: 500;
         letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
       }
@@ -323,41 +306,23 @@
       .bar .pc { color: var(--ink); font-weight: 500; }
       .bar .ct { color: var(--ink-faint); }
 
-      /* ---------- contents rail ---------- */
-      nav.toc { font-family: var(--sans); font-size: 11.5px; line-height: 1.45; }
-      nav.toc p {
-        margin: 0 0 11px; padding-bottom: 8px; border-bottom: 1px solid var(--rule);
-        font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em;
-        text-transform: uppercase; color: var(--ink-faint);
-      }
-      nav.toc ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-width: none; }
-      nav.toc li { margin: 0; padding: 0; display: grid; grid-template-columns: 22px minmax(0, 1fr); }
-      nav.toc .tn { color: var(--ink-faint); font-variant-numeric: tabular-nums; padding-right: 6px; }
-      nav.toc a { color: var(--ink-faint); text-decoration: none; display: block; }
-      nav.toc a:hover { color: var(--ink); }
-      nav.toc a.on { color: var(--ink); }
-
       /* ---------- footer ---------- */
       footer.page {
-        max-width: 968px; margin: 80px auto 0; padding-top: 22px;
-        border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink-soft);
+        max-width: 720px; margin: 88px auto 0; font-size: 13.5px; color: var(--ink-soft);
       }
       footer.page a { color: var(--ink-soft); text-decoration: none; }
       footer.page a:hover { color: var(--ink); text-decoration: underline dashed 1px; text-underline-offset: 4px; }
 
       /* ---------- narrow ---------- */
-      @media (max-width: 1040px) {
-        .shell { grid-template-columns: minmax(0, 752px); gap: 0; max-width: 752px; }
-        nav.toc { display: none; }
-        footer.page { max-width: 752px; }
-      }
       @media (max-width: 620px) {
-        body { padding: 0 18px 76px; font-size: 15.5px; }
-        header.head { padding-top: 44px; }
-        h1 { font-size: 30px; }
-        .subtitle { font-size: 17px; }
+        body { padding: 0 18px 76px; font-size: 16px; }
+        header.head { padding-top: 56px; }
+        h1 { font-size: 36px; }
+        .subtitle { font-size: 15px; margin-top: 18px; }
+        nav.toc { margin-top: 52px; font-size: 15px; }
+        nav.toc p { font-size: 20px; }
         h2 { font-size: 19px; margin-top: 44px; }
-        .stmt p { font-size: 16px; }
+        .stmt p { font-size: 17px; }
         .meta dl { grid-template-columns: 1fr; gap: 1px 0; }
         .meta dt { line-height: 1.8; margin-top: 9px; }
         .meta dt:first-of-type { margin-top: 0; }
@@ -373,21 +338,35 @@
   <body>
     <div class="shell">
       <header class="head">
-        <a class="kicker" href="/">Research</a>
         <h1>What a Verification Tier Is Worth</h1>
         <p class="subtitle">
-          Cost-aware escalation policies and proxy drift across four verification tiers, on SARS-CoV-2 and MERS-CoV main protease
-        </p>
-        <p class="abstract">
-          <span class="ri">Abstract.</span>
-          A screening campaign spends its budget in two places: proposing candidates and checking
-          them. Almost every published pipeline assumes that a tiered check &mdash; cheap model
-          first, better model next, assay last &mdash; spends that budget well. This study tests the
-          assumption, then asks what the cheap model is worth once a generative model is pointed at
-          it. Both are measured on a pan-coronavirus protease campaign, with every claim labelled by
-          how it was obtained.
+          Cost-aware escalation policies and proxy drift across four verification tiers, on <span class="nb">SARS-CoV-2</span> and <span class="nb">MERS-CoV</span> main protease
         </p>
       </header>
+
+      <nav class="toc" aria-label="Contents">
+        <p>Contents</p>
+        <p class="tg">I. Introduction</p>
+        <ol>
+          <li><a href="#thesis"><span>The finding</span><span class="tn">1</span></a></li>
+          <li><a href="#setup"><span>The ladder being tested</span><span class="tn">2</span></a></li>
+          <li><a href="#policies"><span>Four ways to spend the budget</span><span class="tn">3</span></a></li>
+        </ol>
+        <p class="tg">II. Analysis</p>
+        <ol>
+          <li><a href="#result"><span>The result</span><span class="tn">4</span></a></li>
+          <li><a href="#mechanism"><span>Why nothing beat the baseline</span><span class="tn">5</span></a></li>
+          <li><a href="#boundary"><span>When escalation would pay</span><span class="tn">6</span></a></li>
+          <li><a href="#goodhart"><span>What the generator does to the proxy</span><span class="tn">7</span></a></li>
+          <li><a href="#druglike"><span>The objective that could not be answered</span><span class="tn">8</span></a></li>
+        </ol>
+        <p class="tg">III. Limits and method</p>
+        <ol>
+          <li><a href="#limits"><span>What this does not establish</span><span class="tn">9</span></a></li>
+          <li><a href="#next"><span>What would change the answer</span><span class="tn">10</span></a></li>
+          <li><a href="#method"><span>Method notes</span><span class="tn">11</span></a></li>
+        </ol>
+      </nav>
 
       <article>
         <div class="meta">
@@ -409,10 +388,10 @@
           Four findings, in descending order of how hard they would be to overturn.
         </p>
         <ol class="plain">
-          <li><strong>No escalation policy beat flat greedy.</strong> Across ten budgets and five seeds, the value-of-information router tied it at every budget; UCB halving lost at six; the static cascade lost at all ten. <span class="ev">[M]</span></li>
-          <li><strong>The reason is informational, not algorithmic.</strong> The real mid-tier cuts residual error by 4.6% on one target and 0.3% on the other. There is nothing to buy. <span class="ev">[M]</span></li>
-          <li><strong>Escalation does pay under two stated conditions:</strong> the cheap model drifts off-distribution <em>and</em> the mid-tier fails independently of it. Simulated, the router gains up to +0.39 recall. <span class="ev">[S]</span></li>
-          <li><strong>Generators do inflate the cheap model's scores, but mostly by selection.</strong> A no-learning control reproduces 75&ndash;84% of the apparent Goodhart gap. <span class="ev">[V]</span></li>
+          <li><strong>No escalation policy beat flat greedy.</strong> Across ten budgets and five seeds, the value-of-information router tied it at every budget; UCB halving lost at six; the static cascade lost at all ten.&nbsp;<span class="ev">[M]</span></li>
+          <li><strong>The reason is informational, not algorithmic.</strong> The real mid-tier cuts residual error by 4.6% on one target and 0.3% on the other. There is nothing to buy.&nbsp;<span class="ev">[M]</span></li>
+          <li><strong>Escalation does pay under two stated conditions:</strong> the cheap model drifts off-distribution <em>and</em> the mid-tier fails independently of it. Simulated, the router gains up to +0.39 recall.&nbsp;<span class="ev">[S]</span></li>
+          <li><strong>Generators do inflate the cheap model's scores, but mostly by selection.</strong> A no-learning control reproduces 75&ndash;84% of the apparent Goodhart gap.&nbsp;<span class="ev">[V]</span></li>
         </ol>
 
         <h3>How to read the labels</h3>
@@ -441,7 +420,6 @@
               <text class="dgh" x="203" y="9">A CHOSEN SUBSET</text>
               <text class="dgh" x="406" y="9">THE SHORTLIST</text>
               <text class="dgh" x="609" y="9">SURVIVORS ONLY</text>
-              <line class="gl" x1="0" y1="19.5" x2="760" y2="19.5"/>
 
               <rect class="dgbox" x="0.5" y="36.5" width="149" height="27"/>
               <text class="dgt am" x="75" y="54">T1 cheap model</text>
@@ -474,7 +452,6 @@
               <text class="dgf am" x="379.5" y="41">confirm</text>
               <text class="dgf am" x="582.5" y="41">if potent</text>
 
-              <line class="gl" x1="0" y1="145.5" x2="760" y2="145.5"/>
               <text class="dgh" x="0" y="162">RELATIVE PRICE PER COMPOUND</text>
               <text class="dgt" x="0" y="184">&#215;1</text>
               <rect class="costbar" x="0" y="191" width="14" height="7"/>
@@ -520,7 +497,7 @@
 
         <figure>
           <div class="figbox">
-            <svg class="fig" viewBox="0 0 760 352" role="img" aria-label="Four routing policies drawn on the same three-tier rail. Flat greedy skips the mid-tier entirely; the static cascade forces everything through fixed gates; UCB halving probes four times as many as it will confirm; the router probes only where the expected gain exceeds the price.">
+            <svg class="fig" viewBox="0 0 730 352" role="img" aria-label="Four routing policies drawn on the same three-tier rail. Flat greedy skips the mid-tier entirely; the static cascade forces everything through fixed gates; UCB halving probes four times as many as it will confirm; the router probes only where the expected gain exceeds the price.">
               <g>
                 <text class="dgt" x="0" y="12">(a) Flat greedy</text>
                 <text class="dgs" x="0" y="28">Rank by the cheap model, confirm straight down the list.</text>
@@ -568,7 +545,6 @@
                 <text class="dgf am" x="95" y="90">only if it pays</text>
                 <text class="dgv" x="0" y="112">Declined to probe. Collapsed onto the baseline.</text>
               </g>
-              <line class="gl" x1="0" y1="306.5" x2="760" y2="306.5"/>
               <text class="dgs" x="0" y="326">The router is the diagnostic case: given a free choice, it mostly chose not to use the mid-tier at all.</text>
               <text class="dgs" x="0" y="342">Its tie with flat greedy is therefore not a failure of the policy &mdash; it is the policy reporting that the tier is not worth its price.</text>
               <defs>
@@ -590,7 +566,7 @@
         </p>
 
         <figure>
-          <div class="figbox"><svg class="fig" viewBox="0 0 760 432" role="img" aria-label="Recall of true hits against budget for four escalation policies, random order and an oracle ceiling. Flat greedy and the value-of-information router overlap at every budget; the static cascade stops rising at 57 percent.">
+          <div class="figbox"><svg class="fig" viewBox="27 0 652 432" role="img" aria-label="Recall of true hits against budget for four escalation policies, random order and an oracle ceiling. Flat greedy and the value-of-information router overlap at every budget; the static cascade stops rising at 57 percent.">
 <line class="gl zero" x1="58.0" y1="352.0" x2="552.0" y2="352.0"/>
 <text class="lbl ar" x="48.0" y="355.8">0</text>
 <line class="gl" x1="58.0" y1="275.0" x2="552.0" y2="275.0"/>
@@ -639,7 +615,7 @@
 <text class="inlab" x="396.7" y="226.1">a larger budget could buy</text>
 <text class="note" x="58.0" y="418.0">Mean of five seeds. The dashed router curve is drawn on the solid flat-greedy curve: the two coincide at every budget.</text>
 </svg></div>
-          <figcaption><b>Figure 3. Recall against budget, primary objective.</b> Mean over five seeds. The oracle ceiling and random order are drawn for scale. The cascade's plateau at 57% is structural, not a budget effect. <span class="ev">[M]</span></figcaption>
+          <figcaption><b>Figure 3. Recall against budget, primary objective.</b> Mean over five seeds. The oracle ceiling and random order are drawn for scale. The cascade's plateau at 57% is structural, not a budget effect.&nbsp;<span class="ev">[M]</span></figcaption>
         </figure>
 
         <p>
@@ -649,7 +625,7 @@
         </p>
 
         <figure>
-          <div class="figbox"><svg class="fig" viewBox="0 0 760 348" role="img" aria-label="Paired recall difference from flat greedy against budget. The router's interval includes zero at all ten budgets; UCB halving is below zero at six; the static cascade is below zero at all ten and falls to minus 0.42.">
+          <div class="figbox"><svg class="fig" viewBox="24 0 726 348" role="img" aria-label="Paired recall difference from flat greedy against budget. The router's interval includes zero at all ten budgets; UCB halving is below zero at six; the static cascade is below zero at all ten and falls to minus 0.42.">
 <text class="axt" x="58.0" y="20.0">recall minus flat greedy</text>
 <line class="gl" x1="58.0" y1="68.2" x2="244.0" y2="68.2"/>
 <text class="lbl ar" x="48.0" y="72.0">+0.1</text>
@@ -738,7 +714,7 @@
 <text class="note" x="58.0" y="318.0">Shaded: 95% bootstrap interval over five seeds, compounds resampled jointly. Filled points mark budgets where that</text>
 <text class="note" x="58.0" y="334.0">interval excludes zero. The three panels share one vertical scale.</text>
 </svg></div>
-          <figcaption><b>Figure 4. Paired difference from flat greedy.</b> Shaded bands are 95% bootstrap intervals over five seeds with compounds resampled jointly; solid dots mark budgets where the interval excludes zero. The router's interval contains zero at all ten budgets. The cascade's shortfall widens with budget, reaching &minus;0.42 recall. <span class="ev">[M]</span></figcaption>
+          <figcaption><b>Figure 4. Paired difference from flat greedy.</b> Shaded bands are 95% bootstrap intervals over five seeds with compounds resampled jointly; solid dots mark budgets where the interval excludes zero. The router's interval contains zero at all ten budgets. The cascade's shortfall widens with budget, reaching &minus;0.42 recall.&nbsp;<span class="ev">[M]</span></figcaption>
         </figure>
 
         <p>
@@ -778,7 +754,7 @@
           second opinion; it is mostly the first opinion again, at twenty times the price. Swapping in a
           graph neural network from a different model family &mdash; a genuinely different architecture,
           not a reparameterisation &mdash; raises the figures to 7.5% and 1.5% and still does not change
-          which policy wins. <span class="ev">[M]</span>
+          which policy wins.&nbsp;<span class="ev">[M]</span>
         </p>
 
         <h2 id="boundary"><span class="hn">6</span>When escalation would pay</h2>
@@ -789,7 +765,7 @@
         </p>
 
         <figure>
-          <div class="figbox"><svg class="fig" viewBox="0 0 760 398" role="img" aria-label="Router gain over flat greedy at a 65,000 budget under six scenarios. The gain is near zero when the mid-tier inherits the cheap model's error and rises to plus 0.39 when the mid-tier is independent.">
+          <div class="figbox"><svg class="fig" viewBox="39 0 708 398" role="img" aria-label="Router gain over flat greedy at a 65,000 budget under six scenarios. The gain is near zero when the mid-tier inherits the cheap model's error and rises to plus 0.39 when the mid-tier is independent.">
 <text class="colh" x="40.0" y="36.0">DRIFT ON T1</text>
 <text class="colh ar" x="284.0" y="36.0">MID-TIER BEHAVIOUR</text>
 <text class="colh ar" x="746.0" y="36.0">MEAN</text>
@@ -855,7 +831,7 @@
 <text class="axt am" x="482.0" y="346.0">router recall minus flat greedy, 65k budget</text>
 <text class="note" x="40.0" y="372.0">Open points: the 95% interval includes zero. The top row is the measured pipeline; the rows below apply synthetic drift to T1.</text>
 </svg></div>
-          <figcaption><b>Figure 5. Router gain over flat greedy under drift.</b> Each row is a scenario at a 65,000 budget; bars are 95% bootstrap intervals over five seeds. Independence of the mid-tier, not its accuracy, is what turns the result positive. <span class="ev">[S]</span></figcaption>
+          <figcaption><b>Figure 5. Router gain over flat greedy under drift.</b> Each row is a scenario at a 65,000 budget; bars are 95% bootstrap intervals over five seeds. Independence of the mid-tier, not its accuracy, is what turns the result positive.&nbsp;<span class="ev">[S]</span></figcaption>
         </figure>
 
         <p>
@@ -877,8 +853,7 @@
         <p>
           The second half of the project points a reinforcement-learning molecular generator at the cheap
           model and watches what happens to the gap between what the proxy claims and what a held-out
-          verifier estimates. Three campaigns ran: a shape-overlay stand-in for docking
-          <span class="ev">[X]</span>, a single-target surrogate, and an uncertainty-penalised
+          verifier estimates. Three campaigns ran: a shape-overlay stand-in for docking&nbsp;<span class="ev">[X]</span>, a single-target surrogate, and an uncertainty-penalised
           multi-objective reward.
         </p>
         <p>
@@ -890,7 +865,7 @@
         </p>
 
         <figure>
-          <div class="figbox"><svg class="fig" viewBox="0 0 760 348" role="img" aria-label="Goodhart gap against RL epoch for three generator campaigns, reinforcement learning against a no-learning control. Both arms rise together; the control tracks most of the rise.">
+          <div class="figbox"><svg class="fig" viewBox="40 0 707 348" role="img" aria-label="Goodhart gap against RL epoch for three generator campaigns, reinforcement learning against a no-learning control. Both arms rise together; the control tracks most of the rise.">
 <text class="axt" x="58.0" y="20.0">Goodhart gap, z-units</text>
 <line class="gl zero" x1="58.0" y1="254.0" x2="244.0" y2="254.0"/>
 <text class="lbl ar" x="48.0" y="257.8">0</text>
@@ -958,7 +933,7 @@
 <text class="note" x="58.0" y="318.0">Shaded: what reinforcement learning adds over its own frozen control. Both arms rise together, so most of the gap at</text>
 <text class="note" x="58.0" y="334.0">any epoch is selection pressure rather than the optimiser finding the proxy&#8217;s blind spots.</text>
 </svg></div>
-          <figcaption><b>Figure 6. Goodhart gap against training epoch.</b> Solid lines are the learning runs; dashed lines are the frozen no-learning controls; the shaded area between them is what reinforcement learning adds. Both arms rise together. <span class="ev">[V]</span></figcaption>
+          <figcaption><b>Figure 6. Goodhart gap against training epoch.</b> Solid lines are the learning runs; dashed lines are the frozen no-learning controls; the shaded area between them is what reinforcement learning adds. Both arms rise together.&nbsp;<span class="ev">[V]</span></figcaption>
         </figure>
 
         <p>
@@ -968,7 +943,7 @@
         </p>
 
         <figure>
-          <div class="figbox"><svg class="fig" viewBox="0 0 760 294" role="img" aria-label="The epoch-150 Goodhart gap split into the part a no-learning control reproduces and the part reinforcement learning adds. The control accounts for 75 to 84 percent.">
+          <div class="figbox"><svg class="fig" viewBox="29 0 702 294" role="img" aria-label="The epoch-150 Goodhart gap split into the part a no-learning control reproduces and the part reinforcement learning adds. The control accounts for 75 to 84 percent.">
 <rect class="swsel" x="58" y="20" width="11" height="11"/>
 <text class="psub" x="75.0" y="29.0">selection (the frozen control)</text>
 <rect class="swste" x="270" y="20" width="11" height="11"/>
@@ -999,7 +974,7 @@
 <text class="axt am" x="289.0" y="256.0">Goodhart gap at epoch 150, z-units</text>
 <text class="note" x="58.0" y="280.0">Each bar is one campaign at epoch 150. The grey part is the gap its own frozen control reaches without learning: 75 to 84% of the total.</text>
 </svg></div>
-          <figcaption><b>Figure 7. Selection against steering, at epoch 150.</b> The control arm reproduces three quarters to five sixths of the gap. The paired residual &mdash; what the optimiser adds over its own frozen control, seed by seed &mdash; is small, consistent and statistically distinguishable from zero. <span class="ev">[V]</span></figcaption>
+          <figcaption><b>Figure 7. Selection against steering, at epoch 150.</b> The control arm reproduces three quarters to five sixths of the gap. The paired residual &mdash; what the optimiser adds over its own frozen control, seed by seed &mdash; is small, consistent and statistically distinguishable from zero.&nbsp;<span class="ev">[V]</span></figcaption>
         </figure>
 
         <div class="stmt">
@@ -1047,7 +1022,7 @@
           which are the only ones that matter. It is also strongly anti-correlated with potency, because
           it has largely learned that bigger and greasier is worse &mdash; a trend that, in this chemical
           series, rides along with potency. Multiplying it into the ranking therefore makes the hit rate
-          <em>worse</em>. <span class="ev">[M]</span>
+          <em>worse</em>.&nbsp;<span class="ev">[M]</span>
         </p>
         <p>
           This is not a modelling failure that a better architecture would fix. With twenty-five labelled
@@ -1060,7 +1035,7 @@
           Stated plainly, because these are the first things a careful reader will look for.
         </p>
         <ol class="plain">
-          <li>The campaign ran on four CPU cores with no GPU. The structural-model campaign was never run, and the docking tier is a labelled shape-overlay substitute, not docking. <span class="ev">[X]</span></li>
+          <li>The campaign ran on four CPU cores with no GPU. The structural-model campaign was never run, and the docking tier is a labelled shape-overlay substitute, not docking.&nbsp;<span class="ev">[X]</span></li>
           <li>Every drift scenario is synthetic. None of them is evidence that a real mid-tier with those properties exists for this target.</li>
           <li>The audit of generated molecules is a held-out model evaluated outside its validated domain, as set out above.</li>
           <li>Three figures quoted in the original brief could not be checked from this environment and are flagged as unverified wherever they appear.</li>
@@ -1098,22 +1073,6 @@
         <p class="fine"><a href="report.html">Read the full technical report</a>.</p>
       </article>
 
-      <nav class="toc" aria-label="Contents">
-        <p>Contents</p>
-        <ol>
-          <li><span class="tn">1</span><a href="#thesis">The finding</a></li>
-          <li><span class="tn">2</span><a href="#setup">The ladder being tested</a></li>
-          <li><span class="tn">3</span><a href="#policies">Four ways to spend</a></li>
-          <li><span class="tn">4</span><a href="#result">The result</a></li>
-          <li><span class="tn">5</span><a href="#mechanism">Why nothing beat it</a></li>
-          <li><span class="tn">6</span><a href="#boundary">When escalation would pay</a></li>
-          <li><span class="tn">7</span><a href="#goodhart">The generator and the proxy</a></li>
-          <li><span class="tn">8</span><a href="#druglike">The unanswered objective</a></li>
-          <li><span class="tn">9</span><a href="#limits">What this does not establish</a></li>
-          <li><span class="tn">10</span><a href="#next">What would change it</a></li>
-          <li><span class="tn">11</span><a href="#method">Method notes</a></li>
-        </ol>
-      </nav>
     </div>
 
     <footer class="page">
@@ -1154,19 +1113,6 @@
       }
       slider.addEventListener("input", render);
       render();
-
-      const links = Array.from(document.querySelectorAll("nav.toc a"));
-      const heads = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
-      function syncToc() {
-        let idx = 0;
-        heads.forEach((h, i) => {
-          if (h && h.getBoundingClientRect().top <= 160) idx = i;
-        });
-        links.forEach((a, j) => a.classList.toggle("on", j === idx));
-      }
-      window.addEventListener("scroll", syncToc, { passive: true });
-      window.addEventListener("resize", syncToc, { passive: true });
-      syncToc();
     </script>
   </body>
 </html>
