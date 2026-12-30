@@ -159,9 +159,6 @@
       .sheet > ul > li > a { font-family: var(--serif); font-size: 18px; color: var(--ink); }
       .sheet a.on { color: var(--ink); font-weight: 500; }
 
-      /* how far through the report you are */
-      .progress { position: fixed; inset: 0 0 auto; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; pointer-events: none; }
-
       /* long tables wait behind their name */
       .fold { margin: 12px 0; }
       figure + .fold { margin-top: -22px; margin-bottom: 40px; }
@@ -437,7 +434,7 @@
         .defs .sub { padding-left: 16px; }
         .labels.defs .sub dt { padding-left: 0; }
       }
-      @media print { .side, .tocjump, .progress, summary::after, .anchor, #copybib { display: none !important; } .tablebox { overflow: visible; } figure { break-inside: avoid; } }
+      @media print { .side, .tocjump, summary::after, .anchor, #copybib { display: none !important; } .tablebox { overflow: visible; } figure { break-inside: avoid; } }
     </style>
   </head>
   <body id="top">
@@ -3809,7 +3806,6 @@
     </footer>
     <a class="tocjump" href="#contents">Contents</a>
     <dialog class="sheet" aria-label="Contents"></dialog>
-    <div class="progress" aria-hidden="true"></div>
 
     <script>
       // Side contents: mark the section being read and open its subsections
@@ -3817,7 +3813,6 @@
       const heads = links.map((a) => document.getElementById(a.hash.slice(1)));
       const contents = document.getElementById("contents");
       const jump = document.querySelector(".tocjump");
-      const bar = document.querySelector(".progress");
       let queued = false;
 
       function sync() {
@@ -3837,7 +3832,6 @@
         }
         jump.classList.toggle("show", contents.getBoundingClientRect().bottom < 0);
         jump.textContent = now >= 0 ? links[now].textContent : "Contents";
-        bar.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
       }
       function queue() {
         if (!queued) { queued = true; requestAnimationFrame(sync); }
