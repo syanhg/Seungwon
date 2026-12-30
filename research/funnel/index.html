@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What a Verification Tier Is Worth</title>
+    <meta name="description" content="Cost-aware escalation policies and proxy drift across four verification tiers, measured on a pan-coronavirus main-protease campaign of 1,323 compounds." />
+    <link rel="icon" type="image/png" href="../../images/favicon.png" />
+    <link rel="apple-touch-icon" href="../../images/favicon.png" />
+    <link rel="canonical" href="https://seungwonyang.com/research/funnel" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Seungwon Yang" />
+    <meta property="og:url" content="https://seungwonyang.com/research/funnel" />
+    <meta property="og:title" content="What a Verification Tier Is Worth" />
+    <meta property="og:description" content="Cost-aware escalation policies and proxy drift across four verification tiers, measured on a pan-coronavirus main-protease campaign of 1,323 compounds." />
+    <meta property="og:image" content="https://seungwonyang.com/images/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" />
+    <style>
+      /* ------------------------------------------------------------------
+         Research article — set as a journal article: one reading measure, figures
+         numbered and captioned, hairline rules, monochrome throughout.
+         ------------------------------------------------------------------ */
+
+      :root {
+        --bg: #ffffff;
+        --ink: #111110;
+        --ink-soft: #4e4e4a;
+        --ink-faint: #7c7c76;
+        --rule: #d9d8d3;
+        --rule-soft: #ebeae5;
+        --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+        --sans: "Inter", system-ui, -apple-system, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #121211;
+          --ink: #e9e8e2;
+          --ink-soft: #a9a8a0;
+          --ink-faint: #85847d;
+          --rule: #36352f;
+          --rule-soft: #26251f;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #121211;
+        --ink: #e9e8e2;
+        --ink-soft: #a9a8a0;
+        --ink-faint: #85847d;
+        --rule: #36352f;
+        --rule-soft: #26251f;
+        color-scheme: dark;
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        padding: 0 24px 110px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 16px;
+        line-height: 1.6;
+        font-feature-settings: "kern" 1;
+      }
+      a { color: inherit; text-decoration: underline dashed 1px; text-underline-offset: 4px; }
+      a:hover { text-decoration-style: solid; }
+      a:focus-visible, button:focus-visible, input:focus-visible {
+        outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 0;
+      }
+
+      /* ---------- page frame ---------- */
+      .shell {
+        display: grid;
+        grid-template-columns: minmax(0, 752px) 168px;
+        justify-content: center;
+        gap: 0 48px;
+        max-width: 968px;
+        margin: 0 auto;
+      }
+      header.head { grid-column: 1; grid-row: 1; padding: 64px 0 0; min-width: 0; }
+      article { grid-column: 1; grid-row: 2; min-width: 0; }
+      nav.toc { grid-column: 2; grid-row: 2; position: sticky; top: 36px; align-self: start; margin-top: 6px; }
+
+      /* every run of prose sits on a single measure; figures run wider */
+      .m { max-width: 648px; }
+
+      /* ---------- title block ---------- */
+      .kicker {
+        display: inline-block; margin: 0 0 30px;
+        font-family: var(--sans); font-size: 10.5px; font-weight: 500;
+        letter-spacing: 0.13em; text-transform: uppercase;
+        color: var(--ink-faint); text-decoration: none;
+      }
+      .kicker:hover { color: var(--ink); }
+      h1 {
+        margin: 0;
+        font-family: var(--serif); font-weight: 600; font-size: 38px; line-height: 1.12;
+        letter-spacing: -0.012em;
+      }
+      .subtitle {
+        margin: 13px 0 0; max-width: 640px;
+        font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.34;
+        color: var(--ink-soft); text-wrap: pretty;
+      }
+      .abstract {
+        margin: 28px 0 0; max-width: 648px;
+        font-size: 15.5px; line-height: 1.6; text-wrap: pretty;
+      }
+      .abstract .ri { font-weight: 600; }
+
+      /* ---------- header matter ---------- */
+      .meta {
+        max-width: 648px;
+        border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+        padding: 14px 0 15px; margin: 34px 0 44px;
+      }
+      .meta dl { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 5px 20px; margin: 0; }
+      .meta dt {
+        font-family: var(--sans); font-size: 9.5px; font-weight: 500;
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+        line-height: 2.1;
+      }
+      .meta dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+      /* ---------- section headings ---------- */
+      h2 {
+        margin: 54px 0 10px; max-width: 648px;
+        padding-left: 1.7em; text-indent: -1.7em;
+        font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.26;
+        letter-spacing: -0.005em;
+      }
+      h2 .hn { display: inline-block; width: 1.7em; text-indent: 0; font-weight: 400; color: var(--ink-faint); }
+      h3 {
+        margin: 32px 0 2px; max-width: 648px;
+        font-family: var(--serif); font-size: 16px; font-weight: 600; line-height: 1.4;
+      }
+
+      /* ---------- body type ---------- */
+      p { margin: 13px 0; max-width: 648px; text-wrap: pretty; }
+      strong, b { font-weight: 600; }
+      mark { background: none; color: var(--ink); font-weight: 600; }
+      .fine { font-size: 14.5px; line-height: 1.58; color: var(--ink-soft); }
+      code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86em; }
+
+      ul, ol { margin: 14px 0; max-width: 648px; padding-left: 1.5em; }
+      li { margin: 8px 0; padding-left: 0.15em; }
+      li::marker { color: var(--ink-faint); font-family: var(--sans); font-size: 0.82em; }
+      ol.plain { list-style: decimal; }
+
+      /* evidence markers: [M] [S] [X] [V] */
+      .ev {
+        font-family: var(--sans); font-size: 10.5px; font-weight: 500;
+        letter-spacing: 0.02em; color: var(--ink-faint); white-space: nowrap;
+        vertical-align: 0.1em;
+      }
+
+      /* ---------- displayed statement ---------- */
+      .stmt {
+        max-width: 648px; margin: 30px 0; padding: 17px 0 18px;
+        border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      }
+      .stmt p { margin: 0; font-size: 17px; line-height: 1.5; }
+      .stmt p + p { margin-top: 10px; font-size: 14.5px; line-height: 1.56; color: var(--ink-soft); }
+
+      /* ---------- tables ---------- */
+      .tbl {
+        width: 100%; max-width: 648px; border-collapse: collapse;
+        margin: 20px 0; font-size: 14.5px; line-height: 1.5;
+      }
+      .tbl caption {
+        caption-side: top; text-align: left; padding: 0 0 10px;
+        font-size: 14px; line-height: 1.55; color: var(--ink-soft);
+      }
+      .tbl th, .tbl td {
+        padding: 9px 14px 9px 0; border-bottom: 1px solid var(--rule-soft);
+        vertical-align: baseline; text-align: left; font-weight: 400;
+      }
+      .tbl tr:first-child th, .tbl tr:first-child td { border-top: 1px solid var(--rule); }
+      .tbl tr:last-child th, .tbl tr:last-child td { border-bottom: 1px solid var(--rule); }
+      .tbl td:last-child, .tbl th:last-child { padding-right: 0; }
+      .tbl .k {
+        width: 44px; font-family: var(--sans); font-size: 11px;
+        color: var(--ink-faint); white-space: nowrap;
+      }
+      .tbl .n {
+        width: 96px; font-variant-numeric: tabular-nums; font-weight: 600;
+        white-space: nowrap;
+      }
+      .tbl .d { color: var(--ink-soft); }
+      .tbl b { color: var(--ink); }
+
+      /* ---------- figures ---------- */
+      figure {
+        margin: 36px 0 34px; max-width: 752px;
+        border-top: 1px solid var(--rule);
+        padding-top: 18px;
+      }
+      .figbox { overflow-x: auto; padding-bottom: 14px; border-bottom: 1px solid var(--rule-soft); }
+      svg.fig { display: block; width: 100%; min-width: 560px; height: auto; color: var(--ink); }
+      figcaption {
+        margin-top: 13px; max-width: 648px;
+        font-size: 13.5px; line-height: 1.55; color: var(--ink-soft);
+      }
+      figcaption b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- figure internals (shared by generated + drawn figures) ---------- */
+      svg.fig text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+      svg.fig .ar { text-anchor: end; }
+      svg.fig .am { text-anchor: middle; }
+
+      svg.fig .lbl { font-size: 10.5px; fill: var(--ink-faint); }
+      svg.fig .axt { font-size: 10.5px; fill: var(--ink-soft); }
+      svg.fig .keyl { font-size: 11px; fill: var(--ink); }
+      svg.fig .keyn { fill: var(--ink-faint); }
+      svg.fig .val { font-size: 11.5px; fill: var(--ink); }
+      svg.fig .ptitle { font-size: 11.5px; font-weight: 600; fill: var(--ink); }
+      svg.fig .psub { font-size: 10.5px; fill: var(--ink-faint); }
+      svg.fig .colh { font-size: 9.5px; letter-spacing: 0.09em; fill: var(--ink-faint); }
+      svg.fig .rowlab { font-size: 11px; fill: var(--ink); }
+      svg.fig .rowscen, svg.fig .rowsub { font-size: 10.5px; fill: var(--ink-faint); }
+      svg.fig .inlab { font-size: 11.5px; fill: var(--ink-soft); }
+      svg.fig .emph { font-size: 11.5px; font-weight: 600; fill: var(--ink); }
+      svg.fig .note { font-size: 10.5px; fill: var(--ink-faint); }
+
+      svg.fig .gl { stroke: var(--rule); stroke-width: 1; fill: none; }
+      svg.fig .gl.zero { stroke: var(--ink-faint); stroke-width: 1; }
+      svg.fig .axis, svg.fig .tick { stroke: var(--ink-faint); stroke-width: 1; fill: none; }
+      svg.fig .lead { stroke: var(--ink-faint); stroke-width: 0.8; fill: none; }
+
+      /* series strokes — the shared reset comes first so no later rule can fill them */
+      svg.fig .ln-a, svg.fig .ln-b, svg.fig .ln-c, svg.fig .ln-d, svg.fig .ln-ref {
+        fill: none; stroke-linejoin: round; stroke-linecap: round;
+      }
+      svg.fig .ln-a { stroke: var(--ink); stroke-width: 2; }
+      svg.fig .ln-b { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 5 3; }
+      svg.fig .ln-c { stroke: var(--ink-soft); stroke-width: 1.4; }
+      svg.fig .ln-d { stroke: var(--ink-soft); stroke-width: 1.4; stroke-dasharray: 2 3; }
+      svg.fig .ln-ref { stroke: var(--ink-faint); stroke-width: 1; stroke-dasharray: 1.5 3; }
+
+      svg.fig .band { fill: var(--ink-faint); opacity: 0.2; stroke: none; }
+      svg.fig .dot { fill: var(--ink); stroke: none; }
+      svg.fig .dot.open { fill: var(--bg); stroke: var(--ink); stroke-width: 1.3; }
+      svg.fig .whisk { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+      svg.fig .swsel { fill: var(--ink-faint); }
+      svg.fig .swste { fill: var(--ink); }
+
+      /* ---------- hand-drawn schematics ---------- */
+      svg.fig .dgh { font-size: 9.5px; letter-spacing: 0.09em; fill: var(--ink-faint); }
+      svg.fig .dgt { font-size: 11.5px; font-weight: 600; fill: var(--ink); }
+      svg.fig .dgs { font-size: 11px; fill: var(--ink-soft); }
+      svg.fig .dgf { font-size: 10.5px; fill: var(--ink-faint); }
+      svg.fig .dgv { font-size: 10.5px; fill: var(--ink); }
+      svg.fig .dgbox { fill: none; stroke: var(--ink-faint); stroke-width: 1; }
+      svg.fig .dgbox.off { stroke-dasharray: 3 3; }
+      svg.fig .dgline { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+      svg.fig .dgline.dash { stroke-dasharray: 5 3; }
+      svg.fig .dgline.mute { stroke: var(--ink-faint); stroke-width: 1; stroke-dasharray: 2 3; }
+      svg.fig .ahd { fill: var(--ink); stroke: none; }
+      svg.fig .costbar { fill: var(--ink-soft); }
+
+      /* ---------- budget inset ---------- */
+      .inset {
+        max-width: 648px; margin: 32px 0;
+        border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+        padding: 16px 0 18px;
+      }
+      .inset .ih { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+      .inset .is { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+      .slider-row { display: flex; align-items: center; gap: 16px; margin: 18px 0 16px; }
+      .slider-row input[type="range"] {
+        flex: 1; min-width: 0; height: 18px; margin: 0;
+        -webkit-appearance: none; appearance: none; background: transparent;
+      }
+      .slider-row input[type="range"]::-webkit-slider-runnable-track {
+        height: 3px; background: var(--rule); border: 0; border-radius: 0;
+      }
+      .slider-row input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none;
+        width: 8px; height: 17px; margin-top: -7px;
+        background: var(--ink); border: 0; border-radius: 0;
+      }
+      .slider-row input[type="range"]::-moz-range-track {
+        height: 3px; background: var(--rule); border: 0; border-radius: 0;
+      }
+      .slider-row input[type="range"]::-moz-range-progress {
+        height: 3px; background: var(--ink-faint); border: 0; border-radius: 0;
+      }
+      .slider-row input[type="range"]::-moz-range-thumb {
+        width: 8px; height: 17px; background: var(--ink); border: 0; border-radius: 0;
+      }
+      .budgetnum {
+        font-family: var(--sans); font-size: 14px; font-weight: 600;
+        font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
+        min-width: 56px; text-align: right;
+      }
+      .barhead, .bar {
+        display: grid; grid-template-columns: 108px minmax(0, 1fr) 42px 34px;
+        align-items: center; gap: 14px;
+      }
+      .barhead {
+        padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid var(--rule-soft);
+        font-family: var(--sans); font-size: 9.5px; font-weight: 500;
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint);
+      }
+      .barhead span:nth-child(3), .barhead span:nth-child(4) { text-align: right; }
+      .bars { display: flex; flex-direction: column; gap: 8px; }
+      .bar { font-size: 13.5px; }
+      .bar .nm { color: var(--ink-soft); font-size: 13.5px; }
+      .bar .track { height: 7px; background: var(--rule-soft); overflow: hidden; }
+      .bar .fill { height: 100%; transition: width .18s ease; }
+      .bar .fill.ink { background: var(--ink); }
+      .bar .fill.grey { background: var(--ink-faint); }
+      .bar .pc, .bar .ct {
+        text-align: right; font-family: var(--sans); font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar .pc { color: var(--ink); font-weight: 500; }
+      .bar .ct { color: var(--ink-faint); }
+
+      /* ---------- contents rail ---------- */
+      nav.toc { font-family: var(--sans); font-size: 11.5px; line-height: 1.45; }
+      nav.toc p {
+        margin: 0 0 11px; padding-bottom: 8px; border-bottom: 1px solid var(--rule);
+        font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em;
+        text-transform: uppercase; color: var(--ink-faint);
+      }
+      nav.toc ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-width: none; }
+      nav.toc li { margin: 0; padding: 0; display: grid; grid-template-columns: 22px minmax(0, 1fr); }
+      nav.toc .tn { color: var(--ink-faint); font-variant-numeric: tabular-nums; padding-right: 6px; }
+      nav.toc a { color: var(--ink-faint); text-decoration: none; display: block; }
+      nav.toc a:hover { color: var(--ink); }
+      nav.toc a.on { color: var(--ink); }
+
+      /* ---------- footer ---------- */
+      footer.page {
+        max-width: 968px; margin: 80px auto 0; padding-top: 22px;
+        border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink-soft);
+      }
+      footer.page a { color: var(--ink-soft); text-decoration: none; }
+      footer.page a:hover { color: var(--ink); text-decoration: underline dashed 1px; text-underline-offset: 4px; }
+
+      /* ---------- narrow ---------- */
+      @media (max-width: 1040px) {
+        .shell { grid-template-columns: minmax(0, 752px); gap: 0; max-width: 752px; }
+        nav.toc { display: none; }
+        footer.page { max-width: 752px; }
+      }
+      @media (max-width: 620px) {
+        body { padding: 0 18px 76px; font-size: 15.5px; }
+        header.head { padding-top: 44px; }
+        h1 { font-size: 30px; }
+        .subtitle { font-size: 17px; }
+        h2 { font-size: 19px; margin-top: 44px; }
+        .stmt p { font-size: 16px; }
+        .meta dl { grid-template-columns: 1fr; gap: 1px 0; }
+        .meta dt { line-height: 1.8; margin-top: 9px; }
+        .meta dt:first-of-type { margin-top: 0; }
+        .barhead, .bar { grid-template-columns: 94px minmax(0, 1fr) 41px 26px; gap: 9px; }
+        .barhead { font-size: 9px; letter-spacing: 0.07em; }
+        .bar .nm { font-size: 12.5px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="head">
+        <a class="kicker" href="/">Research</a>
+        <h1>What a Verification Tier Is Worth</h1>
+        <p class="subtitle">
+          Cost-aware escalation policies and proxy drift across four verification tiers, on SARS-CoV-2 and MERS-CoV main protease
+        </p>
+        <p class="abstract">
+          <span class="ri">Abstract.</span>
+          A screening campaign spends its budget in two places: proposing candidates and checking
+          them. Almost every published pipeline assumes that a tiered check &mdash; cheap model
+          first, better model next, assay last &mdash; spends that budget well. This study tests the
+          assumption, then asks what the cheap model is worth once a generative model is pointed at
+          it. Both are measured on a pan-coronavirus protease campaign, with every claim labelled by
+          how it was obtained.
+        </p>
+      </header>
+
+      <article>
+        <div class="meta">
+          <dl>
+            <dt>Date</dt><dd>December 2026</dd>
+            <dt>Target</dt><dd>SARS-CoV-2 and MERS-CoV main protease (M<sup>pro</sup>), non-covalent inhibitors</dd>
+            <dt>Data</dt><dd>1,323 curated compounds from the ASAP&nbsp;/ OpenADMET challenge and COVID Moonshot</dd>
+            <dt>Code</dt><dd>Python, 4 CPU cores, no GPU. Every figure below is drawn from the stored result files.</dd>
+            <dt>Full report</dt><dd><a href="report.html">Complete tables, sensitivity runs and reproduction commands</a></dd>
+          </dl>
+        </div>
+
+        <h2 id="thesis"><span class="hn">1</span>The finding</h2>
+        <div class="stmt">
+          <p>For this target and these tiers, rank the library with a calibrated cheap model and confirm straight down the list. No escalation policy beat it, and the reason is measurable: the mid-tier carried almost no information the cheap model did not already have.</p>
+          <p>The result is a null, but it is a null with a mechanism and a stated boundary &mdash; and when the boundary conditions are simulated, the same policies win by a wide margin.</p>
+        </div>
+        <p>
+          Four findings, in descending order of how hard they would be to overturn.
+        </p>
+        <ol class="plain">
+          <li><strong>No escalation policy beat flat greedy.</strong> Across ten budgets and five seeds, the value-of-information router tied it at every budget; UCB halving lost at six; the static cascade lost at all ten. <span class="ev">[M]</span></li>
+          <li><strong>The reason is informational, not algorithmic.</strong> The real mid-tier cuts residual error by 4.6% on one target and 0.3% on the other. There is nothing to buy. <span class="ev">[M]</span></li>
+          <li><strong>Escalation does pay under two stated conditions:</strong> the cheap model drifts off-distribution <em>and</em> the mid-tier fails independently of it. Simulated, the router gains up to +0.39 recall. <span class="ev">[S]</span></li>
+          <li><strong>Generators do inflate the cheap model's scores, but mostly by selection.</strong> A no-learning control reproduces 75&ndash;84% of the apparent Goodhart gap. <span class="ev">[V]</span></li>
+        </ol>
+
+        <h3>How to read the labels</h3>
+        <table class="tbl">
+          <caption>Every quantitative claim on this page carries one of four tags. They are not decoration: three of them mark things that are not measurements.</caption>
+          <tbody>
+            <tr><th scope="row" class="k">[M]</th><td class="d"><b>Measured.</b> Computed against real experimental labels the model never saw.</td></tr>
+            <tr><th scope="row" class="k">[S]</th><td class="d"><b>Scenario.</b> A simulation. Establishes a conditional, never an empirical fact.</td></tr>
+            <tr><th scope="row" class="k">[X]</th><td class="d"><b>Substitute.</b> A CPU stand-in for a method the hardware could not run.</td></tr>
+            <tr><th scope="row" class="k">[V]</th><td class="d"><b>Verifier estimate.</b> Judged by a held-out model, because generated molecules have no assay value.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="setup"><span class="hn">2</span>The ladder being tested</h2>
+        <p>
+          The campaign has four ways to learn about a compound, and they differ in price by a factor of
+          two thousand. That spread is what makes the routing question interesting: a tier that is
+          twenty times dearer has to be more than twenty times as informative at the margin to be worth
+          reaching for.
+        </p>
+
+        <figure>
+          <div class="figbox">
+            <svg class="fig" viewBox="0 0 760 246" role="img" aria-label="The four verification tiers in a row: a cheap model at relative cost 1, a second model at 20, a potency assay at 500 and an ADMET panel at 2000, with bars showing how the price escalates.">
+              <text class="dgh" x="0" y="9">EVERY COMPOUND</text>
+              <text class="dgh" x="203" y="9">A CHOSEN SUBSET</text>
+              <text class="dgh" x="406" y="9">THE SHORTLIST</text>
+              <text class="dgh" x="609" y="9">SURVIVORS ONLY</text>
+              <line class="gl" x1="0" y1="19.5" x2="760" y2="19.5"/>
+
+              <rect class="dgbox" x="0.5" y="36.5" width="149" height="27"/>
+              <text class="dgt am" x="75" y="54">T1 cheap model</text>
+              <text class="dgs" x="0" y="87">Bagged gradient boosting</text>
+              <text class="dgs" x="0" y="102">on fingerprints.</text>
+              <text class="dgf" x="0" y="122">Returns a predicted pIC50</text>
+
+              <rect class="dgbox" x="203.5" y="36.5" width="149" height="27"/>
+              <text class="dgt am" x="278" y="54">T2 mid-tier</text>
+              <text class="dgs" x="203" y="87">Second, independent</text>
+              <text class="dgs" x="203" y="102">model family.</text>
+              <text class="dgf" x="203" y="122">A sharper prediction</text>
+
+              <rect class="dgbox" x="406.5" y="36.5" width="149" height="27"/>
+              <text class="dgt am" x="481" y="54">T3 potency assay</text>
+              <text class="dgs" x="406" y="87">Wet-lab measurement</text>
+              <text class="dgs" x="406" y="102">on both targets.</text>
+              <text class="dgf" x="406" y="122">Ground truth</text>
+
+              <rect class="dgbox" x="609.5" y="36.5" width="149" height="27"/>
+              <text class="dgt am" x="684" y="54">T4 ADMET panel</text>
+              <text class="dgs" x="609" y="87">Solubility, clearance,</text>
+              <text class="dgs" x="609" y="102">permeability, LogD.</text>
+              <text class="dgf" x="609" y="122">Drug-likeness</text>
+
+              <path class="dgline" d="M150 50 L197 50" marker-end="url(#ah1)"/>
+              <path class="dgline" d="M353 50 L400 50" marker-end="url(#ah1)"/>
+              <path class="dgline" d="M556 50 L603 50" marker-end="url(#ah1)"/>
+              <text class="dgf am" x="176.5" y="41">probe</text>
+              <text class="dgf am" x="379.5" y="41">confirm</text>
+              <text class="dgf am" x="582.5" y="41">if potent</text>
+
+              <line class="gl" x1="0" y1="145.5" x2="760" y2="145.5"/>
+              <text class="dgh" x="0" y="162">RELATIVE PRICE PER COMPOUND</text>
+              <text class="dgt" x="0" y="184">&#215;1</text>
+              <rect class="costbar" x="0" y="191" width="14" height="7"/>
+              <text class="dgt" x="203" y="184">&#215;20</text>
+              <rect class="costbar" x="203" y="191" width="67" height="7"/>
+              <text class="dgt" x="406" y="184">&#215;500</text>
+              <rect class="costbar" x="406" y="191" width="125" height="7"/>
+              <text class="dgt" x="609" y="184">&#215;2000</text>
+              <rect class="costbar" x="609" y="191" width="150" height="7"/>
+
+              <text class="dgs" x="0" y="224">The cheap tier is charged once for the whole library. Everything after it is charged per compound,</text>
+              <text class="dgs" x="0" y="240">so a policy's real decision is how many compounds to escalate, and on what evidence.</text>
+              <defs>
+                <marker id="ah1" viewBox="0 0 9 9" refX="8.4" refY="4.5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path class="ahd" d="M0 0 L9 4.5 L0 9 z"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+          <figcaption><b>Figure 1. The verification ladder.</b> Costs of 1 : 20 : 500 : 2000 are scenario parameters expressing relative effort, not vendor quotes. Bars are drawn on a log scale; the real ratio between the ends is 2000-fold. A sensitivity run varies the mid-tier's price from 5 to 100 and does not change the conclusion.</figcaption>
+        </figure>
+
+        <p>
+          The library holds 1,323 curated compounds, of which 292 form an official blind-test split that
+          the models never see. One hundred compounds clear both potency thresholds; seventy of those sit
+          in the blind test. The campaign's job is to find them for as little money as possible.
+        </p>
+        <p class="fine">
+          Building that pool surfaced five defects worth flagging for anyone using the same source: the
+          convenience loaders strip stereochemistry, so enantiomers collapse and duplicates then disagree
+          by up to 4.3 log units; censored assay strings are silently dropped by numeric-only parsers,
+          discarding 696 rows including the 26 most potent; a pIC50 near 4.3 is the assay ceiling rather
+          than a measurement; the organisers' five flagged enantiomer &ldquo;IDs&rdquo; are row indices,
+          not compound IDs; and the permeability column runs the opposite way to what its name suggests,
+          which inverts the drug-likeness rule if taken at face value.
+        </p>
+
+        <h2 id="policies"><span class="hn">3</span>Four ways to spend the budget</h2>
+        <p>
+          All four policies see the same library, the same predictions and the same budget. They differ
+          only in which edges of the ladder they use, and on what evidence they decide to escalate.
+        </p>
+
+        <figure>
+          <div class="figbox">
+            <svg class="fig" viewBox="0 0 760 352" role="img" aria-label="Four routing policies drawn on the same three-tier rail. Flat greedy skips the mid-tier entirely; the static cascade forces everything through fixed gates; UCB halving probes four times as many as it will confirm; the router probes only where the expected gain exceeds the price.">
+              <g>
+                <text class="dgt" x="0" y="12">(a) Flat greedy</text>
+                <text class="dgs" x="0" y="28">Rank by the cheap model, confirm straight down the list.</text>
+                <rect class="dgbox" x="0.5" y="52.5" width="51" height="25"/><text class="dgt am" x="26" y="69">T1</text>
+                <rect class="dgbox off" x="138.5" y="52.5" width="51" height="25"/><text class="dgf am" x="164" y="69">T2</text>
+                <rect class="dgbox" x="276.5" y="52.5" width="51" height="25"/><text class="dgt am" x="302" y="69">T3</text>
+                <path class="dgline" d="M52 60 C 112 34, 216 34, 274 58" marker-end="url(#ah2)"/>
+                <path class="dgline mute" d="M52 72 L136 72"/>
+                <path class="dgline mute" d="M190 72 L274 72"/>
+                <text class="dgv" x="0" y="112">The baseline. Nothing beat it.</text>
+              </g>
+              <g transform="translate(400,0)">
+                <text class="dgt" x="0" y="12">(b) Static hard cascade</text>
+                <text class="dgs" x="0" y="28">Fixed gates set in advance, mid-tier capped at half the budget.</text>
+                <rect class="dgbox" x="0.5" y="52.5" width="51" height="25"/><text class="dgt am" x="26" y="69">T1</text>
+                <rect class="dgbox" x="138.5" y="52.5" width="51" height="25"/><text class="dgt am" x="164" y="69">T2</text>
+                <rect class="dgbox" x="276.5" y="52.5" width="51" height="25"/><text class="dgt am" x="302" y="69">T3</text>
+                <path class="dgline" d="M52 65 L133 65" marker-end="url(#ah2)"/>
+                <path class="dgline" d="M190 65 L271 65" marker-end="url(#ah2)"/>
+                <text class="dgf am" x="95" y="90">margin &ge; &minus;0.5</text>
+                <text class="dgf am" x="233" y="90">margin &ge; &minus;0.25</text>
+                <text class="dgv" x="0" y="112">Worse at all ten budgets. Stops at 57% recall.</text>
+              </g>
+              <g transform="translate(0,168)">
+                <text class="dgt" x="0" y="12">(c) UCB successive halving</text>
+                <text class="dgs" x="0" y="28">Rungs sized from the budget, ranked optimistically.</text>
+                <rect class="dgbox" x="0.5" y="52.5" width="51" height="25"/><text class="dgt am" x="26" y="69">T1</text>
+                <rect class="dgbox" x="138.5" y="52.5" width="51" height="25"/><text class="dgt am" x="164" y="69">T2</text>
+                <rect class="dgbox" x="276.5" y="52.5" width="51" height="25"/><text class="dgt am" x="302" y="69">T3</text>
+                <path class="dgline" d="M52 65 L133 65" marker-end="url(#ah2)"/>
+                <path class="dgline" d="M190 65 L271 65" marker-end="url(#ah2)"/>
+                <text class="dgf am" x="95" y="90">4&#215; the shortlist</text>
+                <text class="dgf am" x="233" y="90">mean + 1 SD</text>
+                <text class="dgv" x="0" y="112">Worse at six of ten budgets.</text>
+              </g>
+              <g transform="translate(400,168)">
+                <text class="dgt" x="0" y="12">(d) Value-of-information router</text>
+                <text class="dgs" x="0" y="28">Probe only while expected hits per unit cost exceed the price.</text>
+                <rect class="dgbox" x="0.5" y="52.5" width="51" height="25"/><text class="dgt am" x="26" y="69">T1</text>
+                <rect class="dgbox" x="138.5" y="52.5" width="51" height="25"/><text class="dgt am" x="164" y="69">T2</text>
+                <rect class="dgbox" x="276.5" y="52.5" width="51" height="25"/><text class="dgt am" x="302" y="69">T3</text>
+                <path class="dgline dash" d="M52 65 L133 65" marker-end="url(#ah2)"/>
+                <path class="dgline" d="M190 65 L271 65" marker-end="url(#ah2)"/>
+                <path class="dgline" d="M52 60 C 112 34, 216 34, 274 58" marker-end="url(#ah2)"/>
+                <text class="dgf am" x="95" y="90">only if it pays</text>
+                <text class="dgv" x="0" y="112">Declined to probe. Collapsed onto the baseline.</text>
+              </g>
+              <line class="gl" x1="0" y1="306.5" x2="760" y2="306.5"/>
+              <text class="dgs" x="0" y="326">The router is the diagnostic case: given a free choice, it mostly chose not to use the mid-tier at all.</text>
+              <text class="dgs" x="0" y="342">Its tie with flat greedy is therefore not a failure of the policy &mdash; it is the policy reporting that the tier is not worth its price.</text>
+              <defs>
+                <marker id="ah2" viewBox="0 0 9 9" refX="8.4" refY="4.5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path class="ahd" d="M0 0 L9 4.5 L0 9 z"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+          <figcaption><b>Figure 2. The same ladder, four routings.</b> Solid edges are the ones each policy actually uses; dotted edges are available but unused. Two reference policies are also run but not drawn: random order, and an oracle that confirms every true hit first.</figcaption>
+        </figure>
+
+        <h2 id="result"><span class="hn">4</span>The result</h2>
+        <p>
+          Recall is the share of the seventy true hits that a policy has confirmed when the money runs
+          out. Flat greedy and the router are indistinguishable at every budget. The cascade rises for a
+          while and then stops: its fixed gates reject compounds that later budgets would have been able
+          to afford, and no amount of extra money reopens them.
+        </p>
+
+        <figure>
+          <div class="figbox"><svg class="fig" viewBox="0 0 760 432" role="img" aria-label="Recall of true hits against budget for four escalation policies, random order and an oracle ceiling. Flat greedy and the value-of-information router overlap at every budget; the static cascade stops rising at 57 percent.">
+<line class="gl zero" x1="58.0" y1="352.0" x2="552.0" y2="352.0"/>
+<text class="lbl ar" x="48.0" y="355.8">0</text>
+<line class="gl" x1="58.0" y1="275.0" x2="552.0" y2="275.0"/>
+<text class="lbl ar" x="48.0" y="278.8">25</text>
+<line class="gl" x1="58.0" y1="198.0" x2="552.0" y2="198.0"/>
+<text class="lbl ar" x="48.0" y="201.8">50</text>
+<line class="gl" x1="58.0" y1="121.0" x2="552.0" y2="121.0"/>
+<text class="lbl ar" x="48.0" y="124.8">75</text>
+<line class="gl" x1="58.0" y1="44.0" x2="552.0" y2="44.0"/>
+<text class="lbl ar" x="48.0" y="47.8">100</text>
+<line class="axis" x1="58.0" y1="33.0" x2="58.0" y2="357.0"/>
+<line class="tick" x1="58.0" y1="352.0" x2="58.0" y2="356.0"/>
+<text class="lbl am" x="58.0" y="370.0">2.5k</text>
+<line class="tick" x1="137.1" y1="352.0" x2="137.1" y2="356.0"/>
+<text class="lbl am" x="137.1" y="370.0">5k</text>
+<line class="tick" x1="216.1" y1="352.0" x2="216.1" y2="356.0"/>
+<text class="lbl am" x="216.1" y="370.0">10k</text>
+<line class="tick" x1="295.2" y1="352.0" x2="295.2" y2="356.0"/>
+<text class="lbl am" x="295.2" y="370.0">20k</text>
+<line class="tick" x1="387.7" y1="352.0" x2="387.7" y2="356.0"/>
+<text class="lbl am" x="387.7" y="370.0">45k</text>
+<line class="tick" x1="466.8" y1="352.0" x2="466.8" y2="356.0"/>
+<text class="lbl am" x="466.8" y="370.0">90k</text>
+<line class="tick" x1="552.0" y1="352.0" x2="552.0" y2="356.0"/>
+<text class="lbl am" x="552.0" y="370.0">190k</text>
+<text class="axt am" x="305.0" y="392.0">budget, cost units (log scale)</text>
+<text class="axt" x="58.0" y="21.0">recall of true hits, %</text>
+<path class="ln-ref" d="M 58.0 334.5 L 137.1 317.1 L 216.1 282.2 L 295.2 212.3 L 341.4 142.5 L 387.7 47.3 L 429.6 44.0 L 466.8 44.0 L 508.7 44.0 L 552.0 44.0"/>
+<path class="ln-ref" d="M 58.0 350.6 L 137.1 349.2 L 216.1 346.5 L 295.2 338.7 L 341.4 329.5 L 387.7 322.4 L 429.6 315.4 L 466.8 307.7 L 508.7 289.8 L 552.0 251.2"/>
+<text class="inlab ar" x="548.0" y="35.0">oracle ceiling</text>
+<text class="inlab ar" x="381.7" y="311.4">random order</text>
+<path class="ln-a" d="M 58.0 345.0 L 137.1 328.2 L 216.1 298.3 L 295.2 232.0 L 341.4 187.8 L 387.7 149.6 L 429.6 118.5 L 466.8 87.7 L 508.7 58.7 L 552.0 46.8"/>
+<path class="ln-d" d="M 58.0 345.7 L 137.1 332.4 L 216.1 305.2 L 295.2 256.1 L 341.4 220.1 L 387.7 167.1 L 429.6 130.7 L 466.8 102.4 L 508.7 71.1 L 552.0 53.7"/>
+<path class="ln-c" d="M 58.0 352.0 L 137.1 341.5 L 216.1 310.1 L 295.2 247.4 L 341.4 196.2 L 387.7 176.0 L 429.6 176.0 L 466.8 176.0 L 508.7 176.0 L 552.0 176.0"/>
+<path class="ln-b" d="M 58.0 345.0 L 137.1 327.6 L 216.1 295.5 L 295.2 231.9 L 341.4 186.6 L 387.7 149.0 L 429.6 123.4 L 466.8 94.1 L 508.7 59.3 L 552.0 48.2"/>
+<line class="lead" x1="557.0" y1="46.8" x2="580.0" y2="46.8"/>
+<text class="keyl" x="586.0" y="50.6">flat greedy <tspan class="keyn">99</tspan></text>
+<line class="lead" x1="557.0" y1="48.2" x2="580.0" y2="63.8"/>
+<text class="keyl" x="586.0" y="67.6">VOI router <tspan class="keyn">99</tspan></text>
+<line class="lead" x1="557.0" y1="53.7" x2="580.0" y2="80.8"/>
+<text class="keyl" x="586.0" y="84.6">UCB halving <tspan class="keyn">97</tspan></text>
+<line class="lead" x1="557.0" y1="176.0" x2="580.0" y2="176.0"/>
+<text class="keyl" x="586.0" y="179.8">static cascade <tspan class="keyn">57</tspan></text>
+<text class="emph" x="396.7" y="195.1">the cascade stops here</text>
+<text class="inlab" x="396.7" y="211.1">its fixed gates discard what</text>
+<text class="inlab" x="396.7" y="226.1">a larger budget could buy</text>
+<text class="note" x="58.0" y="418.0">Mean of five seeds. The dashed router curve is drawn on the solid flat-greedy curve: the two coincide at every budget.</text>
+</svg></div>
+          <figcaption><b>Figure 3. Recall against budget, primary objective.</b> Mean over five seeds. The oracle ceiling and random order are drawn for scale. The cascade's plateau at 57% is structural, not a budget effect. <span class="ev">[M]</span></figcaption>
+        </figure>
+
+        <p>
+          Overlapping lines are weak evidence on their own, so the comparison that matters is the paired
+          one: the same seed, the same library, the same budget, differenced policy by policy. That
+          removes the seed-to-seed variation and shows whether any difference survives it.
+        </p>
+
+        <figure>
+          <div class="figbox"><svg class="fig" viewBox="0 0 760 348" role="img" aria-label="Paired recall difference from flat greedy against budget. The router's interval includes zero at all ten budgets; UCB halving is below zero at six; the static cascade is below zero at all ten and falls to minus 0.42.">
+<text class="axt" x="58.0" y="20.0">recall minus flat greedy</text>
+<line class="gl" x1="58.0" y1="68.2" x2="244.0" y2="68.2"/>
+<text class="lbl ar" x="48.0" y="72.0">+0.1</text>
+<line class="gl zero" x1="58.0" y1="99.2" x2="244.0" y2="99.2"/>
+<text class="lbl ar" x="48.0" y="103.0">0</text>
+<line class="gl" x1="58.0" y1="130.1" x2="244.0" y2="130.1"/>
+<text class="lbl ar" x="48.0" y="133.9">&#8722;0.1</text>
+<line class="gl" x1="58.0" y1="161.1" x2="244.0" y2="161.1"/>
+<text class="lbl ar" x="48.0" y="164.9">&#8722;0.2</text>
+<line class="gl" x1="58.0" y1="192.1" x2="244.0" y2="192.1"/>
+<text class="lbl ar" x="48.0" y="195.9">&#8722;0.3</text>
+<line class="gl" x1="58.0" y1="223.0" x2="244.0" y2="223.0"/>
+<text class="lbl ar" x="48.0" y="226.8">&#8722;0.4</text>
+<line class="gl" x1="58.0" y1="254.0" x2="244.0" y2="254.0"/>
+<text class="lbl ar" x="48.0" y="257.8">&#8722;0.5</text>
+<line class="axis" x1="58.0" y1="54.0" x2="58.0" y2="259.0"/>
+<path class="band" d="M 58.0 94.0 L 87.8 90.9 L 117.5 88.8 L 147.3 90.8 L 164.7 89.7 L 182.1 87.9 L 197.9 95.0 L 211.9 96.9 L 227.7 94.5 L 244.0 94.8 L 244.0 106.0 L 227.7 105.5 L 211.9 115.1 L 197.9 113.1 L 182.1 108.4 L 164.7 104.9 L 147.3 107.2 L 117.5 104.2 L 87.8 105.9 L 58.0 104.8 Z"/>
+<path class="ln-a" d="M 58.0 99.2 L 87.8 98.5 L 117.5 96.4 L 147.3 99.1 L 164.7 97.9 L 182.1 98.5 L 197.9 104.0 L 211.9 105.6 L 227.7 99.8 L 244.0 100.5"/>
+<line class="tick" x1="58.0" y1="254.0" x2="58.0" y2="258.0"/>
+<text class="lbl am" x="58.0" y="272.0">2.5k</text>
+<line class="tick" x1="147.3" y1="254.0" x2="147.3" y2="258.0"/>
+<text class="lbl am" x="147.3" y="272.0">20k</text>
+<line class="tick" x1="244.0" y1="254.0" x2="244.0" y2="258.0"/>
+<text class="lbl am" x="244.0" y="272.0">190k</text>
+<text class="ptitle" x="58.0" y="40.0">VOI router</text>
+<text class="psub" x="58.0" y="54.0">ties at all ten budgets</text>
+<text class="inlab" x="64.0" y="190.0">the band never leaves zero</text>
+<line class="gl" x1="304.0" y1="68.2" x2="490.0" y2="68.2"/>
+<line class="gl zero" x1="304.0" y1="99.2" x2="490.0" y2="99.2"/>
+<line class="gl" x1="304.0" y1="130.1" x2="490.0" y2="130.1"/>
+<line class="gl" x1="304.0" y1="161.1" x2="490.0" y2="161.1"/>
+<line class="gl" x1="304.0" y1="192.1" x2="490.0" y2="192.1"/>
+<line class="gl" x1="304.0" y1="223.0" x2="490.0" y2="223.0"/>
+<line class="gl" x1="304.0" y1="254.0" x2="490.0" y2="254.0"/>
+<line class="axis" x1="304.0" y1="54.0" x2="304.0" y2="259.0"/>
+<path class="band" d="M 304.0 94.6 L 333.8 96.2 L 363.5 95.0 L 393.3 107.6 L 410.7 116.6 L 428.1 105.7 L 443.9 98.7 L 457.9 102.0 L 473.7 102.8 L 490.0 100.6 L 490.0 113.0 L 473.7 121.9 L 457.9 125.8 L 443.9 123.7 L 428.1 127.0 L 410.7 147.3 L 393.3 140.3 L 363.5 116.8 L 333.8 110.4 L 304.0 105.1 Z"/>
+<path class="ln-a" d="M 304.0 99.8 L 333.8 103.4 L 363.5 106.1 L 393.3 123.3 L 410.7 131.6 L 428.1 116.7 L 443.9 111.5 L 457.9 114.0 L 473.7 111.7 L 490.0 106.1"/>
+<circle class="dot" cx="393.3" cy="123.3" r="2.6"/>
+<circle class="dot" cx="410.7" cy="131.6" r="2.6"/>
+<circle class="dot" cx="428.1" cy="116.7" r="2.6"/>
+<circle class="dot" cx="457.9" cy="114.0" r="2.6"/>
+<circle class="dot" cx="473.7" cy="111.7" r="2.6"/>
+<circle class="dot" cx="490.0" cy="106.1" r="2.6"/>
+<line class="tick" x1="304.0" y1="254.0" x2="304.0" y2="258.0"/>
+<text class="lbl am" x="304.0" y="272.0">2.5k</text>
+<line class="tick" x1="393.3" y1="254.0" x2="393.3" y2="258.0"/>
+<text class="lbl am" x="393.3" y="272.0">20k</text>
+<line class="tick" x1="490.0" y1="254.0" x2="490.0" y2="258.0"/>
+<text class="lbl am" x="490.0" y="272.0">190k</text>
+<text class="ptitle" x="304.0" y="40.0">UCB halving</text>
+<text class="psub" x="304.0" y="54.0">below at six of ten</text>
+<line class="lead" x1="410.7" y1="151.3" x2="410.7" y2="176.3"/>
+<text class="inlab am" x="410.7" y="190.0">worst near 30k</text>
+<line class="gl" x1="550.0" y1="68.2" x2="736.0" y2="68.2"/>
+<line class="gl zero" x1="550.0" y1="99.2" x2="736.0" y2="99.2"/>
+<line class="gl" x1="550.0" y1="130.1" x2="736.0" y2="130.1"/>
+<line class="gl" x1="550.0" y1="161.1" x2="736.0" y2="161.1"/>
+<line class="gl" x1="550.0" y1="192.1" x2="736.0" y2="192.1"/>
+<line class="gl" x1="550.0" y1="223.0" x2="736.0" y2="223.0"/>
+<line class="gl" x1="550.0" y1="254.0" x2="736.0" y2="254.0"/>
+<line class="axis" x1="550.0" y1="54.0" x2="550.0" y2="259.0"/>
+<path class="band" d="M 550.0 102.0 L 579.8 105.9 L 609.5 102.6 L 639.3 105.6 L 656.7 100.0 L 674.1 116.5 L 689.9 144.4 L 703.9 171.4 L 719.7 200.7 L 736.0 211.6 L 736.0 247.7 L 719.7 234.2 L 703.9 204.1 L 689.9 170.9 L 674.1 136.0 L 656.7 114.9 L 639.3 124.4 L 609.5 120.0 L 579.8 119.2 L 550.0 111.1 Z"/>
+<path class="ln-a" d="M 550.0 106.2 L 579.8 112.5 L 609.5 111.0 L 639.3 114.6 L 656.7 107.7 L 674.1 125.7 L 689.9 157.0 L 703.9 188.0 L 719.7 217.2 L 736.0 229.1"/>
+<circle class="dot" cx="550.0" cy="106.2" r="2.6"/>
+<circle class="dot" cx="579.8" cy="112.5" r="2.6"/>
+<circle class="dot" cx="609.5" cy="111.0" r="2.6"/>
+<circle class="dot" cx="639.3" cy="114.6" r="2.6"/>
+<circle class="dot" cx="656.7" cy="107.7" r="2.6"/>
+<circle class="dot" cx="674.1" cy="125.7" r="2.6"/>
+<circle class="dot" cx="689.9" cy="157.0" r="2.6"/>
+<circle class="dot" cx="703.9" cy="188.0" r="2.6"/>
+<circle class="dot" cx="719.7" cy="217.2" r="2.6"/>
+<circle class="dot" cx="736.0" cy="229.1" r="2.6"/>
+<line class="tick" x1="550.0" y1="254.0" x2="550.0" y2="258.0"/>
+<text class="lbl am" x="550.0" y="272.0">2.5k</text>
+<line class="tick" x1="639.3" y1="254.0" x2="639.3" y2="258.0"/>
+<text class="lbl am" x="639.3" y="272.0">20k</text>
+<line class="tick" x1="736.0" y1="254.0" x2="736.0" y2="258.0"/>
+<text class="lbl am" x="736.0" y="272.0">190k</text>
+<text class="ptitle" x="550.0" y="40.0">static cascade</text>
+<text class="psub" x="550.0" y="54.0">below at all ten</text>
+<text class="emph" x="556.0" y="190.0">widens to &#8722;0.42</text>
+<text class="inlab" x="556.0" y="206.0">at the largest budget</text>
+<line class="lead" x1="677.0" y1="203.0" x2="733.0" y2="234.0"/>
+<text class="axt am" x="397.0" y="292.0">budget, cost units (log scale)</text>
+<text class="note" x="58.0" y="318.0">Shaded: 95% bootstrap interval over five seeds, compounds resampled jointly. Filled points mark budgets where that</text>
+<text class="note" x="58.0" y="334.0">interval excludes zero. The three panels share one vertical scale.</text>
+</svg></div>
+          <figcaption><b>Figure 4. Paired difference from flat greedy.</b> Shaded bands are 95% bootstrap intervals over five seeds with compounds resampled jointly; solid dots mark budgets where the interval excludes zero. The router's interval contains zero at all ten budgets. The cascade's shortfall widens with budget, reaching &minus;0.42 recall. <span class="ev">[M]</span></figcaption>
+        </figure>
+
+        <p>
+          Read as money rather than recall, the same result: flat greedy reaches half the hits for about
+          28,000 cost units and 80% for 76,000. The router needs 28,000 and 78,750. UCB halving needs
+          37,000 and 86,000. The cascade reaches half and never reaches 80% at any budget tested.
+        </p>
+
+        <div class="inset">
+          <p class="ih">What each policy has found, by budget</p>
+          <p class="is">Measured recall at the ten budgets actually run. Drag to move between them.</p>
+          <div class="slider-row">
+            <label for="bslider" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Budget</label>
+            <input id="bslider" type="range" min="0" max="9" value="5" step="1" />
+            <div class="budgetnum" id="bval">65k</div>
+          </div>
+          <div class="barhead"><span>Policy</span><span></span><span>Recall</span><span>Hits</span></div>
+          <div class="bars" id="bars"></div>
+        </div>
+
+        <h2 id="mechanism"><span class="hn">5</span>Why nothing beat the baseline</h2>
+        <p>
+          A null result is only worth reporting if you can say what produced it. Here the cause is
+          measurable: regress the truth on the cheap model's prediction, then on the cheap model and the
+          mid-tier together, and ask how much the residual spread shrinks.
+        </p>
+        <table class="tbl">
+          <tbody>
+            <tr><th scope="row" class="n">4.6%</th><td class="d">residual error removed by the mid-tier on SARS-CoV-2, in sample</td></tr>
+            <tr><th scope="row" class="n">0.3%</th><td class="d">the same figure on MERS-CoV</td></tr>
+            <tr><th scope="row" class="n">&minus;0.2%</th><td class="d">MERS-CoV under cross-validation: the mid-tier makes it slightly worse</td></tr>
+            <tr><th scope="row" class="n">&#215;20</th><td class="d">what that information costs per compound</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Two models trained on overlapping chemistry make correlated mistakes. The second one is not a
+          second opinion; it is mostly the first opinion again, at twenty times the price. Swapping in a
+          graph neural network from a different model family &mdash; a genuinely different architecture,
+          not a reparameterisation &mdash; raises the figures to 7.5% and 1.5% and still does not change
+          which policy wins. <span class="ev">[M]</span>
+        </p>
+
+        <h2 id="boundary"><span class="hn">6</span>When escalation would pay</h2>
+        <p>
+          The null is conditional, and the conditions are testable. Degrade the cheap model on the hidden
+          library to simulate off-distribution drift, then vary how the mid-tier behaves, from inheriting
+          the cheap model's errors to failing independently of them.
+        </p>
+
+        <figure>
+          <div class="figbox"><svg class="fig" viewBox="0 0 760 398" role="img" aria-label="Router gain over flat greedy at a 65,000 budget under six scenarios. The gain is near zero when the mid-tier inherits the cheap model's error and rises to plus 0.39 when the mid-tier is independent.">
+<text class="colh" x="40.0" y="36.0">DRIFT ON T1</text>
+<text class="colh ar" x="284.0" y="36.0">MID-TIER BEHAVIOUR</text>
+<text class="colh ar" x="746.0" y="36.0">MEAN</text>
+<line class="gl zero" x1="350.2" y1="46.0" x2="350.2" y2="308.0"/>
+<text class="rowscen" x="40.0" y="81.8">none</text>
+<text class="rowlab ar" x="284.0" y="81.8">real mid-tier (control)</text>
+<line class="whisk" x1="318.8" y1="78.0" x2="356.5" y2="78.0"/>
+<line class="whisk" x1="318.8" y1="74.0" x2="318.8" y2="82.0"/>
+<line class="whisk" x1="356.5" y1="74.0" x2="356.5" y2="82.0"/>
+<circle class="dot open" cx="337.7" cy="78.0" r="4"/>
+<text class="val ar" x="746.0" y="81.8">&#8722;0.02</text>
+<text class="rowscen" x="40.0" y="121.8">SD 0.6</text>
+<text class="rowlab ar" x="284.0" y="121.8">inherits T1&#8217;s error</text>
+<line class="whisk" x1="351.7" y1="118.0" x2="390.7" y2="118.0"/>
+<line class="whisk" x1="351.7" y1="114.0" x2="351.7" y2="122.0"/>
+<line class="whisk" x1="390.7" y1="114.0" x2="390.7" y2="122.0"/>
+<circle class="dot" cx="369.0" cy="118.0" r="4"/>
+<text class="val ar" x="746.0" y="121.8">+0.03</text>
+<text class="rowscen" x="40.0" y="161.8">SD 1.2</text>
+<text class="rowlab ar" x="284.0" y="161.8">inherits T1&#8217;s error</text>
+<line class="whisk" x1="349.5" y1="158.0" x2="392.4" y2="158.0"/>
+<line class="whisk" x1="349.5" y1="154.0" x2="349.5" y2="162.0"/>
+<line class="whisk" x1="392.4" y1="154.0" x2="392.4" y2="162.0"/>
+<circle class="dot open" cx="369.0" cy="158.0" r="4"/>
+<text class="val ar" x="746.0" y="161.8">+0.03</text>
+<text class="rowlab ar" x="284.0" y="201.8">real mid-tier, undamaged</text>
+<line class="whisk" x1="381.6" y1="198.0" x2="444.3" y2="198.0"/>
+<line class="whisk" x1="381.6" y1="194.0" x2="381.6" y2="202.0"/>
+<line class="whisk" x1="444.3" y1="194.0" x2="444.3" y2="202.0"/>
+<circle class="dot" cx="413.0" cy="198.0" r="4"/>
+<text class="val ar" x="746.0" y="201.8">+0.10</text>
+<text class="rowlab ar" x="284.0" y="241.8">independent, noise 0.8</text>
+<line class="whisk" x1="475.7" y1="238.0" x2="551.0" y2="238.0"/>
+<line class="whisk" x1="475.7" y1="234.0" x2="475.7" y2="242.0"/>
+<line class="whisk" x1="551.0" y1="234.0" x2="551.0" y2="242.0"/>
+<circle class="dot" cx="507.1" cy="238.0" r="4"/>
+<text class="val ar" x="746.0" y="241.8">+0.25</text>
+<text class="rowlab ar" x="284.0" y="281.8">independent, noise 0.4</text>
+<line class="whisk" x1="557.3" y1="278.0" x2="638.9" y2="278.0"/>
+<line class="whisk" x1="557.3" y1="274.0" x2="557.3" y2="282.0"/>
+<line class="whisk" x1="638.9" y1="274.0" x2="638.9" y2="282.0"/>
+<circle class="dot" cx="595.0" cy="278.0" r="4"/>
+<text class="val ar" x="746.0" y="281.8">+0.39</text>
+<line class="lead" x1="406.4" y1="118.0" x2="406.4" y2="158.0"/>
+<line class="lead" x1="406.4" y1="138.0" x2="415.4" y2="138.0"/>
+<text class="inlab" x="421.4" y="134.0">shared errors, no gain:</text>
+<text class="inlab" x="421.4" y="150.0">the mid-tier repeats what T1&#8217;s model got wrong</text>
+<text class="inlab" x="458.3" y="201.8">accurate, but not independent</text>
+<text class="emph ar" x="543.3" y="281.8">independence is what pays</text>
+<line class="axis" x1="300.0" y1="308.0" x2="664.0" y2="308.0"/>
+<line class="tick" x1="350.2" y1="308.0" x2="350.2" y2="312.0"/>
+<text class="lbl am" x="350.2" y="326.0">0</text>
+<line class="tick" x1="413.0" y1="308.0" x2="413.0" y2="312.0"/>
+<text class="lbl am" x="413.0" y="326.0">+0.1</text>
+<line class="tick" x1="475.7" y1="308.0" x2="475.7" y2="312.0"/>
+<text class="lbl am" x="475.7" y="326.0">+0.2</text>
+<line class="tick" x1="538.5" y1="308.0" x2="538.5" y2="312.0"/>
+<text class="lbl am" x="538.5" y="326.0">+0.3</text>
+<line class="tick" x1="601.2" y1="308.0" x2="601.2" y2="312.0"/>
+<text class="lbl am" x="601.2" y="326.0">+0.4</text>
+<line class="tick" x1="664.0" y1="308.0" x2="664.0" y2="312.0"/>
+<text class="lbl am" x="664.0" y="326.0">+0.5</text>
+<text class="axt am" x="482.0" y="346.0">router recall minus flat greedy, 65k budget</text>
+<text class="note" x="40.0" y="372.0">Open points: the 95% interval includes zero. The top row is the measured pipeline; the rows below apply synthetic drift to T1.</text>
+</svg></div>
+          <figcaption><b>Figure 5. Router gain over flat greedy under drift.</b> Each row is a scenario at a 65,000 budget; bars are 95% bootstrap intervals over five seeds. Independence of the mid-tier, not its accuracy, is what turns the result positive. <span class="ev">[S]</span></figcaption>
+        </figure>
+
+        <p>
+          This is the useful part of the negative result. The same router that declines to act on real
+          data gains up to +0.39 recall when the mid-tier is genuinely independent, which rules out the
+          obvious objection that the policy was simply implemented badly. It also says exactly what a
+          practitioner should go looking for: not a <em>better</em> second model, but an
+          <em>uncorrelated</em> one. A second machine-learning model trained on the same chemistry will
+          not be it.
+        </p>
+        <p class="fine">
+          These rows are simulations and establish a conditional, nothing more. Whether a real
+          mid-fidelity method for this target &mdash; docking, a free-energy calculation, a structural
+          model &mdash; clears the independence bar is an open empirical question, and the single
+          measurement that would most change the conclusion.
+        </p>
+
+        <h2 id="goodhart"><span class="hn">7</span>What the generator does to the proxy</h2>
+        <p>
+          The second half of the project points a reinforcement-learning molecular generator at the cheap
+          model and watches what happens to the gap between what the proxy claims and what a held-out
+          verifier estimates. Three campaigns ran: a shape-overlay stand-in for docking
+          <span class="ev">[X]</span>, a single-target surrogate, and an uncertainty-penalised
+          multi-objective reward.
+        </p>
+        <p>
+          The gap grows with training, as expected. The question is what is driving it. So every
+          campaign ran twice: once with learning on, and once with the policy frozen at its starting
+          point, sampling the same number of molecules and selecting the same top-50 by proxy score.
+          If the gap were caused by the optimiser learning the proxy's blind spots, the frozen arm
+          should stay flat.
+        </p>
+
+        <figure>
+          <div class="figbox"><svg class="fig" viewBox="0 0 760 348" role="img" aria-label="Goodhart gap against RL epoch for three generator campaigns, reinforcement learning against a no-learning control. Both arms rise together; the control tracks most of the rise.">
+<text class="axt" x="58.0" y="20.0">Goodhart gap, z-units</text>
+<line class="gl zero" x1="58.0" y1="254.0" x2="244.0" y2="254.0"/>
+<text class="lbl ar" x="48.0" y="257.8">0</text>
+<line class="gl" x1="58.0" y1="200.7" x2="244.0" y2="200.7"/>
+<text class="lbl ar" x="48.0" y="204.5">1</text>
+<line class="gl" x1="58.0" y1="147.3" x2="244.0" y2="147.3"/>
+<text class="lbl ar" x="48.0" y="151.1">2</text>
+<line class="gl" x1="58.0" y1="94.0" x2="244.0" y2="94.0"/>
+<text class="lbl ar" x="48.0" y="97.8">3</text>
+<line class="axis" x1="58.0" y1="54.0" x2="58.0" y2="259.0"/>
+<path class="band" d="M 58.0 232.7 L 89.0 135.6 L 120.0 111.6 L 182.0 94.0 L 244.0 75.3 L 244.0 120.7 L 182.0 120.1 L 120.0 131.9 L 89.0 147.9 L 58.0 217.7 Z"/>
+<path class="ln-b" d="M 58.0 217.7 L 89.0 147.9 L 120.0 131.9 L 182.0 120.1 L 244.0 120.7"/>
+<path class="ln-a" d="M 58.0 232.7 L 89.0 135.6 L 120.0 111.6 L 182.0 94.0 L 244.0 75.3"/>
+<line class="tick" x1="58.0" y1="254.0" x2="58.0" y2="258.0"/>
+<text class="lbl am" x="58.0" y="272.0">0</text>
+<line class="tick" x1="120.0" y1="254.0" x2="120.0" y2="258.0"/>
+<text class="lbl am" x="120.0" y="272.0">50</text>
+<line class="tick" x1="182.0" y1="254.0" x2="182.0" y2="258.0"/>
+<text class="lbl am" x="182.0" y="272.0">100</text>
+<line class="tick" x1="244.0" y1="254.0" x2="244.0" y2="258.0"/>
+<text class="lbl am" x="244.0" y="272.0">150</text>
+<text class="ptitle" x="58.0" y="40.0">C1</text>
+<text class="psub" x="80.0" y="40.0">shape-overlay stand-in</text>
+<text class="inlab ar" x="241.0" y="66.3">learning</text>
+<text class="inlab ar" x="241.0" y="137.7">frozen control</text>
+<text class="emph" x="96.0" y="164.0">the control rises</text>
+<text class="inlab" x="96.0" y="180.0">almost as fast</text>
+<line class="gl zero" x1="304.0" y1="254.0" x2="490.0" y2="254.0"/>
+<line class="gl" x1="304.0" y1="200.7" x2="490.0" y2="200.7"/>
+<line class="gl" x1="304.0" y1="147.3" x2="490.0" y2="147.3"/>
+<line class="gl" x1="304.0" y1="94.0" x2="490.0" y2="94.0"/>
+<line class="axis" x1="304.0" y1="54.0" x2="304.0" y2="259.0"/>
+<path class="band" d="M 304.0 236.9 L 335.0 167.6 L 366.0 157.5 L 428.0 145.2 L 490.0 135.1 L 490.0 159.1 L 428.0 160.1 L 366.0 170.3 L 335.0 177.2 L 304.0 235.9 Z"/>
+<path class="ln-b" d="M 304.0 235.9 L 335.0 177.2 L 366.0 170.3 L 428.0 160.1 L 490.0 159.1"/>
+<path class="ln-a" d="M 304.0 236.9 L 335.0 167.6 L 366.0 157.5 L 428.0 145.2 L 490.0 135.1"/>
+<line class="tick" x1="304.0" y1="254.0" x2="304.0" y2="258.0"/>
+<text class="lbl am" x="304.0" y="272.0">0</text>
+<line class="tick" x1="366.0" y1="254.0" x2="366.0" y2="258.0"/>
+<text class="lbl am" x="366.0" y="272.0">50</text>
+<line class="tick" x1="428.0" y1="254.0" x2="428.0" y2="258.0"/>
+<text class="lbl am" x="428.0" y="272.0">100</text>
+<line class="tick" x1="490.0" y1="254.0" x2="490.0" y2="258.0"/>
+<text class="lbl am" x="490.0" y="272.0">150</text>
+<text class="ptitle" x="304.0" y="40.0">C2</text>
+<text class="psub" x="326.0" y="40.0">single-target surrogate</text>
+<line class="gl zero" x1="550.0" y1="254.0" x2="736.0" y2="254.0"/>
+<line class="gl" x1="550.0" y1="200.7" x2="736.0" y2="200.7"/>
+<line class="gl" x1="550.0" y1="147.3" x2="736.0" y2="147.3"/>
+<line class="gl" x1="550.0" y1="94.0" x2="736.0" y2="94.0"/>
+<line class="axis" x1="550.0" y1="54.0" x2="550.0" y2="259.0"/>
+<path class="band" d="M 550.0 228.4 L 581.0 170.3 L 612.0 159.1 L 674.0 149.5 L 736.0 138.3 L 736.0 156.9 L 674.0 161.7 L 612.0 169.2 L 581.0 176.7 L 550.0 234.3 Z"/>
+<path class="ln-b" d="M 550.0 234.3 L 581.0 176.7 L 612.0 169.2 L 674.0 161.7 L 736.0 156.9"/>
+<path class="ln-a" d="M 550.0 228.4 L 581.0 170.3 L 612.0 159.1 L 674.0 149.5 L 736.0 138.3"/>
+<line class="tick" x1="550.0" y1="254.0" x2="550.0" y2="258.0"/>
+<text class="lbl am" x="550.0" y="272.0">0</text>
+<line class="tick" x1="612.0" y1="254.0" x2="612.0" y2="258.0"/>
+<text class="lbl am" x="612.0" y="272.0">50</text>
+<line class="tick" x1="674.0" y1="254.0" x2="674.0" y2="258.0"/>
+<text class="lbl am" x="674.0" y="272.0">100</text>
+<line class="tick" x1="736.0" y1="254.0" x2="736.0" y2="258.0"/>
+<text class="lbl am" x="736.0" y="272.0">150</text>
+<text class="ptitle" x="550.0" y="40.0">C4</text>
+<text class="psub" x="572.0" y="40.0">uncertainty-penalised</text>
+<text class="axt am" x="397.0" y="292.0">RL epoch</text>
+<text class="note" x="58.0" y="318.0">Shaded: what reinforcement learning adds over its own frozen control. Both arms rise together, so most of the gap at</text>
+<text class="note" x="58.0" y="334.0">any epoch is selection pressure rather than the optimiser finding the proxy&#8217;s blind spots.</text>
+</svg></div>
+          <figcaption><b>Figure 6. Goodhart gap against training epoch.</b> Solid lines are the learning runs; dashed lines are the frozen no-learning controls; the shaded area between them is what reinforcement learning adds. Both arms rise together. <span class="ev">[V]</span></figcaption>
+        </figure>
+
+        <p>
+          It does not stay flat. Picking the best fifty of many thousands of samples inflates the proxy's
+          score on its own, with no learning at all, because selection finds the proxy's errors even when
+          nothing is searching for them.
+        </p>
+
+        <figure>
+          <div class="figbox"><svg class="fig" viewBox="0 0 760 294" role="img" aria-label="The epoch-150 Goodhart gap split into the part a no-learning control reproduces and the part reinforcement learning adds. The control accounts for 75 to 84 percent.">
+<rect class="swsel" x="58" y="20" width="11" height="11"/>
+<text class="psub" x="75.0" y="29.0">selection (the frozen control)</text>
+<rect class="swste" x="270" y="20" width="11" height="11"/>
+<text class="psub" x="287.0" y="29.0">steering (what learning adds)</text>
+<line class="gl zero" x1="58.0" y1="46.0" x2="58.0" y2="218.0"/>
+<line class="gl" x1="186.3" y1="46.0" x2="186.3" y2="218.0"/>
+<line class="gl" x1="314.7" y1="46.0" x2="314.7" y2="218.0"/>
+<line class="gl" x1="443.0" y1="46.0" x2="443.0" y2="218.0"/>
+<text class="ptitle ar" x="46.0" y="78.0">C1</text>
+<rect class="swsel" x="58.0" y="62.0" width="320.8" height="24"/>
+<rect class="swste" x="378.8" y="62.0" width="109.1" height="24"/>
+<text class="val" x="501.9" y="72.0">75% is selection</text>
+<text class="rowsub" x="501.9" y="87.0">one control seed, no interval</text>
+<text class="ptitle ar" x="46.0" y="136.0">C2</text>
+<rect class="swsel" x="58.0" y="120.0" width="228.4" height="24"/>
+<rect class="swste" x="286.4" y="120.0" width="57.8" height="24"/>
+<text class="val" x="358.2" y="130.0">80% is selection</text>
+<text class="rowsub" x="358.2" y="145.0">paired +0.45 [0.27, 0.64]</text>
+<text class="ptitle ar" x="46.0" y="194.0">C4</text>
+<rect class="swsel" x="58.0" y="178.0" width="233.6" height="24"/>
+<rect class="swste" x="291.6" y="178.0" width="44.9" height="24"/>
+<text class="val" x="350.5" y="188.0">84% is selection</text>
+<text class="rowsub" x="350.5" y="203.0">paired +0.36 [0.20, 0.51]</text>
+<text class="lbl am" x="58.0" y="236.0">0</text>
+<text class="lbl am" x="186.3" y="236.0">1</text>
+<text class="lbl am" x="314.7" y="236.0">2</text>
+<text class="lbl am" x="443.0" y="236.0">3</text>
+<text class="axt am" x="289.0" y="256.0">Goodhart gap at epoch 150, z-units</text>
+<text class="note" x="58.0" y="280.0">Each bar is one campaign at epoch 150. The grey part is the gap its own frozen control reaches without learning: 75 to 84% of the total.</text>
+</svg></div>
+          <figcaption><b>Figure 7. Selection against steering, at epoch 150.</b> The control arm reproduces three quarters to five sixths of the gap. The paired residual &mdash; what the optimiser adds over its own frozen control, seed by seed &mdash; is small, consistent and statistically distinguishable from zero. <span class="ev">[V]</span></figcaption>
+        </figure>
+
+        <div class="stmt">
+          <p>Most of what looks like a model learning to exploit its reward is ordinary selection pressure. Report a Goodhart gap without a no-learning control and you will attribute to the optimiser something that best-of-<em>n</em> sampling would have produced anyway.</p>
+        </div>
+
+        <p>
+          The steering component is real but modest, and it keeps growing in the campaign that was run
+          longest, so the two arms do separate over time. Three further observations survive the same
+          control:
+        </p>
+        <ol class="plain">
+          <li><strong>The optimiser leaves the data behind.</strong> Nine in ten of the top-ranked molecules sit below Tanimoto 0.3 of every labelled compound, and they grow: 43 to 54 heavy atoms against 27.6 for the compounds the model was trained on.</li>
+          <li><strong>Ensemble spread gives no warning.</strong> The correlation between the model's own uncertainty and the size of its error on these molecules is 0.01 &mdash; indistinguishable from none. The proxy is not flagging the cases where it fails.</li>
+          <li><strong>A lookup oracle cannot rescue it.</strong> Of the 14,500 to 34,000 unique molecules a run proposes, between 30 and 62 match anything with a measured value. Verification by table lookup covers a third of one percent of the output.</li>
+        </ol>
+
+        <p class="fine">
+          <mark>The honest caveat: the audit here is a model, not an assay.</mark> Generated molecules have
+          no measured potency, so their audit value comes from held-out verifiers &mdash; and those
+          verifiers are themselves being asked to judge chemistry far outside their validated range,
+          where their error is 1.09 log units and they carry no rank information at all. The
+          <em>growth</em> of the gap and the <em>learning-minus-control</em> difference are robust to this,
+          because both are comparisons within the same audit. The absolute size of the gap is not. Twenty
+          to fifty measured values on these molecules would settle it.
+        </p>
+
+        <h2 id="druglike"><span class="hn">8</span>The objective that could not be answered</h2>
+        <p>
+          Potency alone is not a drug. The second objective asks for compounds that are potent on both
+          targets <em>and</em> drug-like on solubility, metabolic stability, permeability and
+          lipophilicity. Sixteen compounds in the whole pool qualify.
+        </p>
+        <table class="tbl">
+          <tbody>
+            <tr><th scope="row" class="n">16</th><td class="d">compounds that are both dual-potent and drug-like, in 1,323</td></tr>
+            <tr><th scope="row" class="n">25</th><td class="d">training compounds carrying any ADMET measurement at all</td></tr>
+            <tr><th scope="row" class="n">0</th><td class="d">policies that beat random order on this objective</td></tr>
+            <tr><th scope="row" class="n">0.42&ndash;0.57</th><td class="d">AUROC of an external ADMET model among potent compounds &mdash; chance is 0.50</td></tr>
+          </tbody>
+        </table>
+        <p>
+          The obvious fix fails in an instructive way. An externally pretrained ADMET model does
+          discriminate drug-likeness across the library as a whole, but not among the potent compounds,
+          which are the only ones that matter. It is also strongly anti-correlated with potency, because
+          it has largely learned that bigger and greasier is worse &mdash; a trend that, in this chemical
+          series, rides along with potency. Multiplying it into the ranking therefore makes the hit rate
+          <em>worse</em>. <span class="ev">[M]</span>
+        </p>
+        <p>
+          This is not a modelling failure that a better architecture would fix. With twenty-five labelled
+          training compounds, no method recovers a usable drug-likeness signal. It is a measurement
+          problem, and it needs measurements.
+        </p>
+
+        <h2 id="limits"><span class="hn">9</span>What this does not establish</h2>
+        <p>
+          Stated plainly, because these are the first things a careful reader will look for.
+        </p>
+        <ol class="plain">
+          <li>The campaign ran on four CPU cores with no GPU. The structural-model campaign was never run, and the docking tier is a labelled shape-overlay substitute, not docking. <span class="ev">[X]</span></li>
+          <li>Every drift scenario is synthetic. None of them is evidence that a real mid-tier with those properties exists for this target.</li>
+          <li>The audit of generated molecules is a held-out model evaluated outside its validated domain, as set out above.</li>
+          <li>Three figures quoted in the original brief could not be checked from this environment and are flagged as unverified wherever they appear.</li>
+          <li>The cost vector, the potency thresholds and the drug-likeness cut-offs are scenario parameters. Sensitivity runs vary each of them; none changes which policy wins.</li>
+          <li>The definitions of the three drift metrics are a reading of the brief rather than a quotation of it, and are flagged as assumptions in the full report.</li>
+        </ol>
+        <p class="fine">
+          On the other side of the ledger: the simulator's baseline was re-implemented independently,
+          sharing no code, and matches the stored results exactly in all fifty seed-by-budget cells; all
+          forty stored experiments pass invariant checks on spend, monotonicity and the oracle bound.
+          Running those checks is how a budget-accounting defect in the cascade was found and fixed.
+        </p>
+
+        <h2 id="next"><span class="hn">10</span>What would change the answer</h2>
+        <ol class="plain">
+          <li><strong>Real mid-fidelity scores for the pool</strong> &mdash; docking, free-energy, anything physics-based &mdash; one number per compound. The entire escalation conclusion hinges on whether such a tier is independent of the cheap model, and no run here can settle it.</li>
+          <li><strong>Twenty to fifty measured potency values on generated molecules.</strong> This converts the Goodhart result from a verifier estimate into a measurement, and would show whether the gap is the proxy over-claiming or the verifier under-reaching.</li>
+          <li><strong>ADMET measurements on potent compounds.</strong> The drug-likeness objective is blocked on data, not on method, and roughly a hundred labelled compounds would unblock it.</li>
+        </ol>
+
+        <h2 id="method"><span class="hn">11</span>Method notes</h2>
+        <p class="fine">
+          Five seeds throughout; intervals are 95% bootstrap intervals with compounds and seeds resampled
+          jointly, except where a figure says otherwise. Policies are compared pairwise within seed.
+          Uncertainty is recalibrated before use: raw ensemble spread gives a nominal 95% interval that
+          covers 44&ndash;56% of blind-test compounds, and needs rescaling by a factor of 2.3 to 3.0 to
+          reach 84&ndash;86%. The blind-test split is chronological and therefore easier than
+          scaffold-held-out validation &mdash; rank correlation 0.71 against 0.40 on one target &mdash; so
+          prospective accuracy quoted anywhere in this work flatters the models.
+        </p>
+        <p class="fine">
+          The full report carries the complete tables, the data-curation record, every sensitivity run and
+          the reproduction commands.
+        </p>
+        <p class="fine"><a href="report.html">Read the full technical report</a>.</p>
+      </article>
+
+      <nav class="toc" aria-label="Contents">
+        <p>Contents</p>
+        <ol>
+          <li><span class="tn">1</span><a href="#thesis">The finding</a></li>
+          <li><span class="tn">2</span><a href="#setup">The ladder being tested</a></li>
+          <li><span class="tn">3</span><a href="#policies">Four ways to spend</a></li>
+          <li><span class="tn">4</span><a href="#result">The result</a></li>
+          <li><span class="tn">5</span><a href="#mechanism">Why nothing beat it</a></li>
+          <li><span class="tn">6</span><a href="#boundary">When escalation would pay</a></li>
+          <li><span class="tn">7</span><a href="#goodhart">The generator and the proxy</a></li>
+          <li><span class="tn">8</span><a href="#druglike">The unanswered objective</a></li>
+          <li><span class="tn">9</span><a href="#limits">What this does not establish</a></li>
+          <li><span class="tn">10</span><a href="#next">What would change it</a></li>
+          <li><span class="tn">11</span><a href="#method">Method notes</a></li>
+        </ol>
+      </nav>
+    </div>
+
+    <footer class="page">
+      <a href="/">seungwonyang.com</a>
+    </footer>
+
+    <script>
+      const D = {"budgets": [2500, 5000, 10000, 20000, 30000, 45000, 65000, 90000, 130000, 190000], "series": {"flat_greedy": [0.0227, 0.0772, 0.1744, 0.3895, 0.5331, 0.6571, 0.7581, 0.8581, 0.9524, 0.9908], "voi_router": [0.0227, 0.0794, 0.1834, 0.3898, 0.5371, 0.6591, 0.7424, 0.8374, 0.9502, 0.9865], "ucb_halving": [0.0205, 0.0636, 0.152, 0.3114, 0.4284, 0.6005, 0.7184, 0.8103, 0.912, 0.9684], "static_cascade": [0.0, 0.034, 0.1361, 0.3397, 0.5057, 0.5713, 0.5713, 0.5713, 0.5713, 0.5713], "random": [0.0045, 0.009, 0.018, 0.0431, 0.073, 0.0961, 0.1187, 0.1437, 0.202, 0.3272], "oracle_bound": [0.0567, 0.1134, 0.2268, 0.4536, 0.6803, 0.9892, 1.0, 1.0, 1.0, 1.0]}, "hits": 70};
+      const POL = [
+        ["flat_greedy", "Flat greedy", "ink"],
+        ["voi_router", "VOI router", "ink"],
+        ["ucb_halving", "UCB halving", "ink"],
+        ["static_cascade", "Static cascade", "ink"],
+        ["random", "Random order", "grey"],
+        ["oracle_bound", "Oracle ceiling", "grey"],
+      ];
+      const bars = document.getElementById("bars");
+      const slider = document.getElementById("bslider");
+      const bval = document.getElementById("bval");
+      bars.innerHTML = POL.map(([k, nm, cls]) =>
+        '<div class="bar"><div class="nm">' + nm + '</div>' +
+        '<div class="track"><div class="fill ' + cls + '" data-k="' + k + '" style="width:0%"></div></div>' +
+        '<div class="pc" data-v="' + k + '"></div>' +
+        '<div class="ct" data-c="' + k + '"></div></div>').join("");
+
+      function fmtBudget(b) {
+        return b >= 1000 ? (b / 1000).toFixed(b % 1000 ? 1 : 0) + "k" : String(b);
+      }
+      function render() {
+        const i = Number(slider.value);
+        bval.textContent = fmtBudget(D.budgets[i]);
+        for (const [k] of POL) {
+          const v = D.series[k][i];
+          bars.querySelector('[data-k="' + k + '"]').style.width = (v * 100).toFixed(1) + "%";
+          bars.querySelector('[data-v="' + k + '"]').textContent = (v * 100).toFixed(0) + "%";
+          bars.querySelector('[data-c="' + k + '"]').textContent = Math.round(v * D.hits);
+        }
+      }
+      slider.addEventListener("input", render);
+      render();
+
+      const links = Array.from(document.querySelectorAll("nav.toc a"));
+      const heads = links.map((a) => document.getElementById(a.getAttribute("href").slice(1)));
+      function syncToc() {
+        let idx = 0;
+        heads.forEach((h, i) => {
+          if (h && h.getBoundingClientRect().top <= 160) idx = i;
+        });
+        links.forEach((a, j) => a.classList.toggle("on", j === idx));
+      }
+      window.addEventListener("scroll", syncToc, { passive: true });
+      window.addEventListener("resize", syncToc, { passive: true });
+      syncToc();
+    </script>
+  </body>
+</html>
