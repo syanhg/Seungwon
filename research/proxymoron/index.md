@@ -8,7 +8,7 @@ This is the Markdown version of that page, with the same text and tables. Sectio
 
 Contents: 1 Overview; 2 Data; 3 Surrogate models (Module B); 4 Proxy drift (Module A); 5 Verification funnel (Module C); 6 Limitations; References; Appendix: tables that are collapsed on the web page.
 
-- Project: Mpro-VeriFunnel
+- Project: Proxymoron
 - Date: December 2026
 - Target: SARS-CoV-2 and MERS-CoV main protease (Mpro), non-covalent inhibitors
 - Data: 1,323 curated compounds from the ASAP / OpenADMET challenge and COVID Moonshot
