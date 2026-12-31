@@ -6,6 +6,7 @@ Every page is static HTML and reads without JavaScript. For the report, fetch th
 
 ## Research
 
+- [Proxymoron, summary in Markdown](https://seungwonyang.com/research/proxymoron/summary.md): about 2,100 words. The report's ten findings and all of its caveats, enough to judge the work. Start here.
 - [Proxymoron, full report in Markdown](https://seungwonyang.com/research/proxymoron/index.md): Proxy Drift and the Value of Verification in Antiviral Drug Discovery (December 2026). About 116,000 characters. Key findings are in section 1.2, limitations in chapter 6, and the largest tables in an appendix at the end.
 - [Proxymoron, web page](https://seungwonyang.com/research/proxymoron/): the same report with interactive charts. Cite this address.
 

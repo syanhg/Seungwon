@@ -1,6 +1,7 @@
-"""Write research/proxymoron/index.md from research/proxymoron/index.html.
+"""Write index.md and summary.md from research/proxymoron/index.html.
 
-Run this after editing the report, so that the Markdown version stays in step:
+index.md is the whole report; summary.md is short enough to paste into a chat.
+Run this after editing the report, so that both stay in step:
 
     pip install beautifulsoup4
     python3 tools/report_to_markdown.py
@@ -144,6 +145,44 @@ def blocks(node, appendix):
     raise ValueError(f"No Markdown rule for <{node.name} class={classes}>")
 
 
+def summary(soup):
+    """A few pages: what the report is, its ten findings, and its caveats."""
+    article = soup.find("article")
+
+    def until_next_heading(start):
+        for node in start.find_next_siblings():
+            if node.name in ("h2", "h3", "h4"):
+                return
+            yield node
+
+    findings = []
+    for lead in article.select("p.lead"):
+        label, number = lead.find(class_="ev").extract(), lead.find(class_="hn").extract()
+        findings.append(f"**{number.get_text()}. {line(lead)}** {line(label)}\n\n{line(lead.find_next_sibling('p'))}")
+    labels = [f"- **{line(row.dt)}**: {line(row.dd)}" for row in article.select("dl.labels:not(.defs) > div")]
+    caveats = [f"- {line(p)}" for p in until_next_heading(article.find(id="s6-2")) if p.name == "p"]
+    assert len(findings) == 10 and len(labels) == 4 and len(caveats) == 13, (len(findings), len(labels), len(caveats))
+    return "\n\n".join([
+        f"# {line(soup.h1)}",
+        line(soup.find(class_="subtitle")),
+        f"By Seungwon Yang, December 2026. Full report: {URL} "
+        f"(and as Markdown, {URL}index.md). This is a summary of that report: "
+        "its ten findings and all of its caveats, in the author's own words. "
+        "It leaves out the data tables, the figures and the method sections, which the full report has.",
+        "## How to read the evidence",
+        "Each result carries one of four labels, because they do not carry the same weight. "
+        "Keep the label when quoting a result.",
+        *labels,
+        "## The ten findings",
+        *findings,
+        "## What was not run",
+        "Section 6.1 of the full report lists every substitution forced by the hardware (four shared CPU cores, no GPU). "
+        "The affinity model for one generator campaign was not run at all, and no stand-in score is reported in its place.",
+        "## Caveats, in full (section 6.2 of the report)",
+        *caveats,
+    ]) + "\n"
+
+
 def main():
     soup = BeautifulSoup(PAGE.read_text(encoding="utf-8"), "html.parser")
     article = soup.find("article")
@@ -166,7 +205,10 @@ def main():
     ]
     text = "\n\n".join(head + [b for b in body if b]) + "\n"
     PAGE.with_name("index.md").write_text(text, encoding="utf-8")
-    print(f"{PAGE.with_name('index.md')}: {len(text):,} characters")
+    short = summary(BeautifulSoup(PAGE.read_text(encoding="utf-8"), "html.parser"))
+    PAGE.with_name("summary.md").write_text(short, encoding="utf-8")
+    for name, written in (("index.md", text), ("summary.md", short)):
+        print(f"{PAGE.with_name(name)}: {len(written):,} characters, {len(written.split()):,} words")
 
 
 if __name__ == "__main__":
